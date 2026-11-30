@@ -81,7 +81,26 @@ def find_galleries():
     return found
 
 
+def rescue_strays():
+    """Move photos that were dropped into photos/ (the generated folder) into photos-originals/."""
+    if not OUT.exists() or not PHOTOS.is_dir():
+        return
+    built = {p[k] for g in json.loads(OUT.read_text())["galleries"] for p in g["photos"] for k in ("src", "thumb")}
+    for img in sorted(PHOTOS.rglob("*")):
+        if not img.is_file() or img.suffix.lower() not in EXTS or img.relative_to(ROOT).as_posix() in built:
+            continue
+        section = "Sports" if img.relative_to(PHOTOS).parts[0].startswith("sports") else "Other"
+        dest = ORIGINALS / section / img.name
+        if dest.exists():
+            print(f"  ! {img.relative_to(ROOT)} was left alone: {dest.relative_to(ROOT)} already exists")
+            sys.exit("Rename or remove that file, then run this again. Nothing else changed.")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        img.rename(dest)
+        print(f"  Moved {img.name} from photos/ to {dest.parent.relative_to(ROOT)}/ (add new photos there)")
+
+
 def main():
+    rescue_strays()
     if not ORIGINALS.is_dir() or not find_galleries():
         sys.exit("No photos found. Expected photos-originals/<Sports or Other>/<Gallery>/. Nothing changed.")
     galleries, keep = [], set()

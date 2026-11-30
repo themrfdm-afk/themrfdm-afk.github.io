@@ -56,6 +56,16 @@
   }
   function bestSrc(p) { return p.thumb || p.src || ""; }
 
+  function shuffle(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var k = Math.floor(Math.random() * (i + 1)), t = a[i];
+      a[i] = a[k];
+      a[k] = t;
+    }
+    return a;
+  }
+
   // ---- Chrome --------------------------------------------------------------
   var page = document.body.getAttribute("data-page") || "";
 
@@ -70,7 +80,7 @@
         '<button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>' +
         '<nav id="nav" aria-label="Main">' +
         NAV.map(function (n) {
-          return '<a href="' + n[0] + '"' + (n[2] === page ? ' aria-current="page"' : "") + ">" + n[1] + "</a>";
+          return '<a href="' + n[0] + '"' + (n[2] === (page === "article" ? "writing" : page) ? ' aria-current="page"' : "") + ">" + n[1] + "</a>";
         }).join("") +
         '</nav>' +
         '<div class="social">' +
@@ -234,19 +244,19 @@
     }).catch(function () {});
     getJSON("/assets/data/photos.json").then(function (d) {
       var gs = d.galleries || [];
-      // Alternate between sections so the strip mixes sports and other work
-      var lists = sectionsOf(gs).map(function (s) {
-        return s.photos.filter(function (p) { return bestSrc(p); }).map(function (p) { return { p: p, s: s }; });
-      });
+      // The homepage shows sports only; everything else stays on the Photography page
+      var sports = sectionsOf(gs).filter(function (s) { return s.title === "Sports"; });
       var mixed = [];
-      var longest = Math.max.apply(null, lists.map(function (l) { return l.length; }));
-      for (var n = 0; n < longest; n++) lists.forEach(function (l) { if (l[n]) mixed.push(l[n]); });
+      sports.forEach(function (s) {
+        s.photos.forEach(function (p) { if (bestSrc(p)) mixed.push({ p: p, s: s }); });
+      });
+      mixed = shuffle(mixed);
       reel($("#reel-photos"), mixed.map(function (x) {
         return '<a class="shot" href="/photography/#' + esc(x.s.slug) + '"><img loading="lazy" src="' + esc(imgPath(bestSrc(x.p))) + '"' +
           (x.p.w ? ' width="' + x.p.w + '" height="' + x.p.h + '"' : "") + ' alt="' + esc(x.p.alt || x.s.title + " photo") + '"></a>';
       }));
       var el = $("#home-galleries");
-      if (el) { el.innerHTML = sectionsOf(gs).map(galleryCard).join(""); watch(el); }
+      if (el) { el.innerHTML = sports.reduce(function (a, s) { return a.concat(s.subs.length ? s.subs : [s]); }, []).map(galleryCard).join(""); watch(el); }
     }).catch(function () {});
     getJSON("/assets/data/writing.json").then(function (d) {
       reel($("#reel-writing"), (d.items || []).filter(function (s) { return s.thumb && s.url; }).map(function (s) {
@@ -264,6 +274,7 @@
       var gs = d.galleries || [];
       var current = "all";
       var shown = [];
+      var orders = {};
       var secs = sectionsOf(gs);
       // Section chips first, then any sub-galleries made from folders inside a section
       var views = secs.concat(secs.reduce(function (a, s) { return a.concat(s.subs); }, []));
@@ -275,8 +286,12 @@
       function render() {
         var chosen = views.filter(function (x) { return x.slug === current; })[0];
         var from = chosen ? [chosen] : secs;
-        var list = [];
-        from.forEach(function (g) { (g.photos || []).forEach(function (p) { list.push({ p: p, g: g }); }); });
+        var list = orders[current];
+        if (!list) {
+          list = [];
+          from.forEach(function (g) { (g.photos || []).forEach(function (p) { list.push({ p: p, g: g }); }); });
+          list = orders[current] = shuffle(list);
+        }
         shown = list;
         intro.textContent = (chosen && chosen.blurb) || "";
         grid.innerHTML = list.map(function (x, i) {

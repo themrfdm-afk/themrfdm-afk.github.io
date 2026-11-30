@@ -144,3 +144,15 @@ body::before {
 .panel h2::after { box-shadow: 16px 0 0 #e8f9ff, 32px 0 0 #9dff5c; }
 /* Portal rings around the planet */
 .frames::after { border-color: rgba(130, 70, 230, .7); box-shadow: 0 0 0 7px rgba(53, 242, 255, .35), 0 0 0 14px rgba(130, 230, 90, .3); }
+
+/* No open margins on narrower screens, so drop the circuit traces and solids that would sit behind headings */
+@media (max-width: 1100px) {
+  body::before {
+    background:
+      radial-gradient(45% 30% at 84% 2%, rgba(120, 235, 255, .5), transparent 70%),
+      radial-gradient(42% 30% at 6% 38%, rgba(185, 100, 255, .38), transparent 70%),
+      radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent) 0 0 / 190px 170px,
+      radial-gradient(1px 1px at 90px 120px, rgba(255, 255, 255, .8), transparent) 0 0 / 150px 210px,
+      radial-gradient(2px 2px at 160px 60px, rgba(160, 245, 255, .9), transparent) 0 0 / 310px 260px;
+  }
+}

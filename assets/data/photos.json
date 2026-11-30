@@ -1,210 +1,602 @@
 {
   "galleries": [
     {
-      "slug": "sports",
-      "title": "Sports",
+      "slug": "sports-football",
+      "title": "Football",
       "section": "Sports",
       "blurb": "",
       "photos": [
         {
-          "src": "photos/sports/00-IMG-2030.jpg",
-          "thumb": "photos/sports/thumbs/00-IMG-2030.jpg",
+          "src": "photos/sports-football/00-IMG-2030.jpg",
+          "thumb": "photos/sports-football/thumbs/00-IMG-2030.jpg",
           "caption": "",
           "alt": "",
           "w": 800,
           "h": 640
         },
         {
-          "src": "photos/sports/67670491.jpg",
-          "thumb": "photos/sports/thumbs/67670491.jpg",
+          "src": "photos/sports-football/67671316.jpg",
+          "thumb": "photos/sports-football/thumbs/67671316.jpg",
           "caption": "",
           "alt": "",
-          "w": 800,
-          "h": 533
-        },
-        {
-          "src": "photos/sports/67671172.jpg",
-          "thumb": "photos/sports/thumbs/67671172.jpg",
-          "caption": "",
-          "alt": "",
-          "w": 800,
-          "h": 533
-        },
-        {
-          "src": "photos/sports/67672207.jpg",
-          "thumb": "photos/sports/thumbs/67672207.jpg",
-          "caption": "",
-          "alt": "",
-          "w": 800,
-          "h": 316
-        },
-        {
-          "src": "photos/sports/67672225.jpg",
-          "thumb": "photos/sports/thumbs/67672225.jpg",
-          "caption": "",
-          "alt": "",
-          "w": 800,
-          "h": 533
-        },
-        {
-          "src": "photos/sports/67678171.jpg",
-          "thumb": "photos/sports/thumbs/67678171.jpg",
-          "caption": "",
-          "alt": "",
-          "w": 800,
-          "h": 628
-        },
-        {
-          "src": "photos/sports/67678207.jpg",
-          "thumb": "photos/sports/thumbs/67678207.jpg",
-          "caption": "",
-          "alt": "",
-          "w": 800,
-          "h": 640
-        },
-        {
-          "src": "photos/sports/67679252.jpg",
-          "thumb": "photos/sports/thumbs/67679252.jpg",
-          "caption": "",
-          "alt": "",
-          "w": 800,
-          "h": 657
-        },
-        {
-          "src": "photos/sports/67679386.jpg",
-          "thumb": "photos/sports/thumbs/67679386.jpg",
-          "caption": "",
-          "alt": "",
-          "w": 693,
+          "w": 600,
           "h": 800
         },
         {
-          "src": "photos/sports/BAB9365.jpg",
-          "thumb": "photos/sports/thumbs/BAB9365.jpg",
+          "src": "photos/sports-football/67671831.jpg",
+          "thumb": "photos/sports-football/thumbs/67671831.jpg",
           "caption": "",
           "alt": "",
           "w": 800,
           "h": 533
         },
         {
-          "src": "photos/sports/BAB9519.jpg",
-          "thumb": "photos/sports/thumbs/BAB9519.jpg",
+          "src": "photos/sports-football/67671839.jpg",
+          "thumb": "photos/sports-football/thumbs/67671839.jpg",
           "caption": "",
           "alt": "",
           "w": 800,
+          "h": 653
+        },
+        {
+          "src": "photos/sports-football/67671905.jpg",
+          "thumb": "photos/sports-football/thumbs/67671905.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-football/67673117.jpg",
+          "thumb": "photos/sports-football/thumbs/67673117.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 604
+        },
+        {
+          "src": "photos/sports-football/67673571.jpg",
+          "thumb": "photos/sports-football/thumbs/67673571.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 768,
           "h": 800
         },
         {
-          "src": "photos/sports/A98I0111-Enhanced-NR.jpg",
-          "thumb": "photos/sports/thumbs/A98I0111-Enhanced-NR.jpg",
+          "src": "photos/sports-football/67673940.jpg",
+          "thumb": "photos/sports-football/thumbs/67673940.jpg",
           "caption": "",
           "alt": "",
-          "w": 800,
-          "h": 581
+          "w": 636,
+          "h": 800
         },
         {
-          "src": "photos/sports/A98I0619-Enhanced-NR.jpg",
-          "thumb": "photos/sports/thumbs/A98I0619-Enhanced-NR.jpg",
+          "src": "photos/sports-football/67675350.jpg",
+          "thumb": "photos/sports-football/thumbs/67675350.jpg",
           "caption": "",
           "alt": "",
-          "w": 800,
-          "h": 640
+          "w": 593,
+          "h": 800
         },
         {
-          "src": "photos/sports/A98I1868-Enhanced-NR.jpg",
-          "thumb": "photos/sports/thumbs/A98I1868-Enhanced-NR.jpg",
+          "src": "photos/sports-football/67675969.jpg",
+          "thumb": "photos/sports-football/thumbs/67675969.jpg",
           "caption": "",
           "alt": "",
-          "w": 800,
-          "h": 600
+          "w": 628,
+          "h": 800
         },
         {
-          "src": "photos/sports/A98I6363-Enhanced-NR.jpg",
-          "thumb": "photos/sports/thumbs/A98I6363-Enhanced-NR.jpg",
+          "src": "photos/sports-football/67676373.jpg",
+          "thumb": "photos/sports-football/thumbs/67676373.jpg",
           "caption": "",
           "alt": "",
-          "w": 800,
-          "h": 533
+          "w": 573,
+          "h": 800
         },
         {
-          "src": "photos/sports/A98I9807.jpg",
-          "thumb": "photos/sports/thumbs/A98I9807.jpg",
-          "caption": "",
-          "alt": "",
-          "w": 800,
-          "h": 600
-        },
-        {
-          "src": "photos/sports/AA2I0345-Enhanced-NR.jpg",
-          "thumb": "photos/sports/thumbs/AA2I0345-Enhanced-NR.jpg",
-          "caption": "",
-          "alt": "",
-          "w": 800,
-          "h": 722
-        },
-        {
-          "src": "photos/sports/AA2I6498.jpg",
-          "thumb": "photos/sports/thumbs/AA2I6498.jpg",
+          "src": "photos/sports-football/67676376.jpg",
+          "thumb": "photos/sports-football/thumbs/67676376.jpg",
           "caption": "",
           "alt": "",
           "w": 533,
           "h": 800
         },
         {
-          "src": "photos/sports/FISH2946.jpg",
-          "thumb": "photos/sports/thumbs/FISH2946.jpg",
+          "src": "photos/sports-football/67676437.jpg",
+          "thumb": "photos/sports-football/thumbs/67676437.jpg",
           "caption": "",
           "alt": "",
           "w": 800,
-          "h": 640
+          "h": 533
         },
         {
-          "src": "photos/sports/FISH3949.jpg",
-          "thumb": "photos/sports/thumbs/FISH3949.jpg",
+          "src": "photos/sports-football/67676711.jpg",
+          "thumb": "photos/sports-football/thumbs/67676711.jpg",
           "caption": "",
           "alt": "",
-          "w": 546,
+          "w": 731,
           "h": 800
         },
         {
-          "src": "photos/sports/IMG-2229.jpg",
-          "thumb": "photos/sports/thumbs/IMG-2229.jpg",
+          "src": "photos/sports-football/67676712.jpg",
+          "thumb": "photos/sports-football/thumbs/67676712.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 471
+        },
+        {
+          "src": "photos/sports-football/67676841.jpg",
+          "thumb": "photos/sports-football/thumbs/67676841.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 638
+        },
+        {
+          "src": "photos/sports-football/67676923.jpg",
+          "thumb": "photos/sports-football/thumbs/67676923.jpg",
           "caption": "",
           "alt": "",
           "w": 800,
           "h": 533
         },
         {
-          "src": "photos/sports/IMG-5168.jpg",
-          "thumb": "photos/sports/thumbs/IMG-5168.jpg",
+          "src": "photos/sports-football/67677290.jpg",
+          "thumb": "photos/sports-football/thumbs/67677290.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 534,
+          "h": 800
+        },
+        {
+          "src": "photos/sports-football/67677539.jpg",
+          "thumb": "photos/sports-football/thumbs/67677539.jpg",
           "caption": "",
           "alt": "",
           "w": 800,
-          "h": 621
+          "h": 600
         },
         {
-          "src": "photos/sports/IMG-5229.jpg",
-          "thumb": "photos/sports/thumbs/IMG-5229.jpg",
+          "src": "photos/sports-football/67678178.jpg",
+          "thumb": "photos/sports-football/thumbs/67678178.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 400
+        },
+        {
+          "src": "photos/sports-football/67678223.jpg",
+          "thumb": "photos/sports-football/thumbs/67678223.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 725
+        },
+        {
+          "src": "photos/sports-football/BAB1391.jpg",
+          "thumb": "photos/sports-football/thumbs/BAB1391.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 583
+        },
+        {
+          "src": "photos/sports-football/BAB9365.jpg",
+          "thumb": "photos/sports-football/thumbs/BAB9365.jpg",
           "caption": "",
           "alt": "",
           "w": 800,
           "h": 533
         },
         {
-          "src": "photos/sports/IMG-7129.jpg",
-          "thumb": "photos/sports/thumbs/IMG-7129.jpg",
+          "src": "photos/sports-football/BAB9519.jpg",
+          "thumb": "photos/sports-football/thumbs/BAB9519.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 800
+        },
+        {
+          "src": "photos/sports-football/GOSH0512.jpg",
+          "thumb": "photos/sports-football/thumbs/GOSH0512.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 592
+        },
+        {
+          "src": "photos/sports-football/GOSH0829.jpg",
+          "thumb": "photos/sports-football/thumbs/GOSH0829.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-football/IMG-2229.jpg",
+          "thumb": "photos/sports-football/thumbs/IMG-2229.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-football/IMG-7129.jpg",
+          "thumb": "photos/sports-football/thumbs/IMG-7129.jpg",
           "caption": "",
           "alt": "",
           "w": 800,
           "h": 672
         },
         {
-          "src": "photos/sports/IMG-9812.jpg",
-          "thumb": "photos/sports/thumbs/IMG-9812.jpg",
+          "src": "photos/sports-football/IMG-9812.jpg",
+          "thumb": "photos/sports-football/thumbs/IMG-9812.jpg",
           "caption": "",
           "alt": "",
           "w": 800,
           "h": 640
+        }
+      ]
+    },
+    {
+      "slug": "sports-basketball",
+      "title": "Basketball",
+      "section": "Sports",
+      "blurb": "",
+      "photos": [
+        {
+          "src": "photos/sports-basketball/00-FISH2946.jpg",
+          "thumb": "photos/sports-basketball/thumbs/00-FISH2946.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 640
+        },
+        {
+          "src": "photos/sports-basketball/67673014.jpg",
+          "thumb": "photos/sports-basketball/thumbs/67673014.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-basketball/67674006.jpg",
+          "thumb": "photos/sports-basketball/thumbs/67674006.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-basketball/A98I1868-Enhanced-NR.jpg",
+          "thumb": "photos/sports-basketball/thumbs/A98I1868-Enhanced-NR.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 600
+        },
+        {
+          "src": "photos/sports-basketball/A98I6363-Enhanced-NR.jpg",
+          "thumb": "photos/sports-basketball/thumbs/A98I6363-Enhanced-NR.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-basketball/FISH0402.jpg",
+          "thumb": "photos/sports-basketball/thumbs/FISH0402.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 589
+        },
+        {
+          "src": "photos/sports-basketball/FISH1232.jpg",
+          "thumb": "photos/sports-basketball/thumbs/FISH1232.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 481
+        },
+        {
+          "src": "photos/sports-basketball/FISH1569.jpg",
+          "thumb": "photos/sports-basketball/thumbs/FISH1569.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 588,
+          "h": 800
+        },
+        {
+          "src": "photos/sports-basketball/FISH1615.jpg",
+          "thumb": "photos/sports-basketball/thumbs/FISH1615.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 503
+        },
+        {
+          "src": "photos/sports-basketball/FISH2143.jpg",
+          "thumb": "photos/sports-basketball/thumbs/FISH2143.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 536
+        },
+        {
+          "src": "photos/sports-basketball/FISH3775.jpg",
+          "thumb": "photos/sports-basketball/thumbs/FISH3775.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 457,
+          "h": 800
+        },
+        {
+          "src": "photos/sports-basketball/FISH3830.jpg",
+          "thumb": "photos/sports-basketball/thumbs/FISH3830.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 516,
+          "h": 800
+        },
+        {
+          "src": "photos/sports-basketball/FISH3949.jpg",
+          "thumb": "photos/sports-basketball/thumbs/FISH3949.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 546,
+          "h": 800
+        },
+        {
+          "src": "photos/sports-basketball/FISH4247.jpg",
+          "thumb": "photos/sports-basketball/thumbs/FISH4247.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 652
+        },
+        {
+          "src": "photos/sports-basketball/FISH9062.jpg",
+          "thumb": "photos/sports-basketball/thumbs/FISH9062.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 596
+        },
+        {
+          "src": "photos/sports-basketball/IMG-5168.jpg",
+          "thumb": "photos/sports-basketball/thumbs/IMG-5168.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 621
+        },
+        {
+          "src": "photos/sports-basketball/IMG-9083.jpg",
+          "thumb": "photos/sports-basketball/thumbs/IMG-9083.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 631,
+          "h": 800
+        }
+      ]
+    },
+    {
+      "slug": "sports-soccer",
+      "title": "Soccer",
+      "section": "Sports",
+      "blurb": "",
+      "photos": [
+        {
+          "src": "photos/sports-soccer/00-A98I0619-Enhanced-NR.jpg",
+          "thumb": "photos/sports-soccer/thumbs/00-A98I0619-Enhanced-NR.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 640
+        },
+        {
+          "src": "photos/sports-soccer/67671172.jpg",
+          "thumb": "photos/sports-soccer/thumbs/67671172.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-soccer/67672225.jpg",
+          "thumb": "photos/sports-soccer/thumbs/67672225.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-soccer/67677926.jpg",
+          "thumb": "photos/sports-soccer/thumbs/67677926.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-soccer/67677935.jpg",
+          "thumb": "photos/sports-soccer/thumbs/67677935.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-soccer/67678171.jpg",
+          "thumb": "photos/sports-soccer/thumbs/67678171.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 628
+        },
+        {
+          "src": "photos/sports-soccer/67678207.jpg",
+          "thumb": "photos/sports-soccer/thumbs/67678207.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 640
+        },
+        {
+          "src": "photos/sports-soccer/67679109.jpg",
+          "thumb": "photos/sports-soccer/thumbs/67679109.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-soccer/BAB9413.jpg",
+          "thumb": "photos/sports-soccer/thumbs/BAB9413.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 634,
+          "h": 800
+        },
+        {
+          "src": "photos/sports-soccer/BAB9711.jpg",
+          "thumb": "photos/sports-soccer/thumbs/BAB9711.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-soccer/A98I0111-Enhanced-NR.jpg",
+          "thumb": "photos/sports-soccer/thumbs/A98I0111-Enhanced-NR.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 581
+        },
+        {
+          "src": "photos/sports-soccer/A98I9807.jpg",
+          "thumb": "photos/sports-soccer/thumbs/A98I9807.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 600
+        },
+        {
+          "src": "photos/sports-soccer/AA2I0345-Enhanced-NR.jpg",
+          "thumb": "photos/sports-soccer/thumbs/AA2I0345-Enhanced-NR.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 722
+        },
+        {
+          "src": "photos/sports-soccer/AA2I6498.jpg",
+          "thumb": "photos/sports-soccer/thumbs/AA2I6498.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 533,
+          "h": 800
+        }
+      ]
+    },
+    {
+      "slug": "sports-other-sports",
+      "title": "Other Sports",
+      "section": "Sports",
+      "blurb": "",
+      "photos": [
+        {
+          "src": "photos/sports-other-sports/00-67670491.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/00-67670491.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-other-sports/67670143.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/67670143.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 454
+        },
+        {
+          "src": "photos/sports-other-sports/67672207.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/67672207.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 316
+        },
+        {
+          "src": "photos/sports-other-sports/67674101.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/67674101.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 593
+        },
+        {
+          "src": "photos/sports-other-sports/67674995.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/67674995.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 579,
+          "h": 800
+        },
+        {
+          "src": "photos/sports-other-sports/67675254.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/67675254.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports-other-sports/67675771.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/67675771.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 510
+        },
+        {
+          "src": "photos/sports-other-sports/67679252.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/67679252.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 657
+        },
+        {
+          "src": "photos/sports-other-sports/67679386.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/67679386.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 693,
+          "h": 800
+        },
+        {
+          "src": "photos/sports-other-sports/BAB9373.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/BAB9373.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 600
+        },
+        {
+          "src": "photos/sports-other-sports/IMG-5229.jpg",
+          "thumb": "photos/sports-other-sports/thumbs/IMG-5229.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
         }
       ]
     },
@@ -255,8 +647,32 @@
           "h": 533
         },
         {
+          "src": "photos/other/67678122.jpg",
+          "thumb": "photos/other/thumbs/67678122.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/67678195.jpg",
+          "thumb": "photos/other/thumbs/67678195.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
           "src": "photos/other/67678348.jpg",
           "thumb": "photos/other/thumbs/67678348.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/67679076.jpg",
+          "thumb": "photos/other/thumbs/67679076.jpg",
           "caption": "",
           "alt": "",
           "w": 800,

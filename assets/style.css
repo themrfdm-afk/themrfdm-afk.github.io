@@ -236,3 +236,10 @@ a.media-card { text-decoration: none; }
 #home-other { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
 #home-other .body { padding: 14px 16px 18px; }
 #home-other h3 { font-size: 17px; }
+
+/* Article pages */
+.article { max-width: 780px; margin: 0 auto; }
+.article .page-head h1 { font-size: clamp(24px, 4vw, 36px); margin-top: 18px; }
+.article .page-head p { margin: 16px 0 20px; }
+.article .panel p { font-size: 18px; line-height: 1.75; overflow-wrap: break-word; }
+.article .panel p:last-child { margin-bottom: 0; }
