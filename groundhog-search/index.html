@@ -77,8 +77,12 @@
     .y { width: 22px; height: 22px; font-size: 8px; }
   }
 </style>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/app-theme.css">
+<link rel="stylesheet" href="/assets/retro.css">
 </head>
-<body>
+<body data-page="app">
+<div id="site-header"></div>
 <div class="wrap">
   <div class="block-title"><h1>Groundhog Day Predictors</h1></div>
   <p class="dek">Search 93 weather-predicting critters across the U.S. and Canada by name, location or kind of creature, and see how each has called Groundhog Day since 1990.</p>
@@ -120,6 +124,8 @@
   <p class="note">A shadow means six more weeks of winter; no shadow means an early spring. The data records what each animal predicted, not whether the weather followed through, so &ldquo;track record&rdquo; here is each predictor&rsquo;s history of calls. Data: <a href="https://the-art-of-data-journalism.github.io/tutorial-data/groundhogs/predictions.csv" target="_blank" rel="noopener">groundhog-day.com via The Art of Data Journalism</a>.</p>
 </div>
 
+<div id="site-footer"></div>
+<script src="/assets/site.js"></script>
 <script>
 (function () {
   var PAGE = 15, shown = PAGE, all = [];

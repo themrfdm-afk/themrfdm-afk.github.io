@@ -1,0 +1,380 @@
+{
+  "galleries": [
+    {
+      "slug": "sports",
+      "title": "Sports",
+      "section": "Sports",
+      "blurb": "",
+      "photos": [
+        {
+          "src": "photos/sports/00-IMG-2030.jpg",
+          "thumb": "photos/sports/thumbs/00-IMG-2030.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 640
+        },
+        {
+          "src": "photos/sports/67670491.jpg",
+          "thumb": "photos/sports/thumbs/67670491.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports/67671172.jpg",
+          "thumb": "photos/sports/thumbs/67671172.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports/67672207.jpg",
+          "thumb": "photos/sports/thumbs/67672207.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 316
+        },
+        {
+          "src": "photos/sports/67672225.jpg",
+          "thumb": "photos/sports/thumbs/67672225.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports/67678171.jpg",
+          "thumb": "photos/sports/thumbs/67678171.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 628
+        },
+        {
+          "src": "photos/sports/67678207.jpg",
+          "thumb": "photos/sports/thumbs/67678207.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 640
+        },
+        {
+          "src": "photos/sports/67679252.jpg",
+          "thumb": "photos/sports/thumbs/67679252.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 657
+        },
+        {
+          "src": "photos/sports/67679386.jpg",
+          "thumb": "photos/sports/thumbs/67679386.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 693,
+          "h": 800
+        },
+        {
+          "src": "photos/sports/BAB9365.jpg",
+          "thumb": "photos/sports/thumbs/BAB9365.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports/BAB9519.jpg",
+          "thumb": "photos/sports/thumbs/BAB9519.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 800
+        },
+        {
+          "src": "photos/sports/A98I0111-Enhanced-NR.jpg",
+          "thumb": "photos/sports/thumbs/A98I0111-Enhanced-NR.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 581
+        },
+        {
+          "src": "photos/sports/A98I0619-Enhanced-NR.jpg",
+          "thumb": "photos/sports/thumbs/A98I0619-Enhanced-NR.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 640
+        },
+        {
+          "src": "photos/sports/A98I1868-Enhanced-NR.jpg",
+          "thumb": "photos/sports/thumbs/A98I1868-Enhanced-NR.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 600
+        },
+        {
+          "src": "photos/sports/A98I6363-Enhanced-NR.jpg",
+          "thumb": "photos/sports/thumbs/A98I6363-Enhanced-NR.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports/A98I9807.jpg",
+          "thumb": "photos/sports/thumbs/A98I9807.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 600
+        },
+        {
+          "src": "photos/sports/AA2I0345-Enhanced-NR.jpg",
+          "thumb": "photos/sports/thumbs/AA2I0345-Enhanced-NR.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 722
+        },
+        {
+          "src": "photos/sports/AA2I6498.jpg",
+          "thumb": "photos/sports/thumbs/AA2I6498.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 533,
+          "h": 800
+        },
+        {
+          "src": "photos/sports/FISH2946.jpg",
+          "thumb": "photos/sports/thumbs/FISH2946.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 640
+        },
+        {
+          "src": "photos/sports/FISH3949.jpg",
+          "thumb": "photos/sports/thumbs/FISH3949.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 546,
+          "h": 800
+        },
+        {
+          "src": "photos/sports/IMG-2229.jpg",
+          "thumb": "photos/sports/thumbs/IMG-2229.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports/IMG-5168.jpg",
+          "thumb": "photos/sports/thumbs/IMG-5168.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 621
+        },
+        {
+          "src": "photos/sports/IMG-5229.jpg",
+          "thumb": "photos/sports/thumbs/IMG-5229.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/sports/IMG-7129.jpg",
+          "thumb": "photos/sports/thumbs/IMG-7129.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 672
+        },
+        {
+          "src": "photos/sports/IMG-9812.jpg",
+          "thumb": "photos/sports/thumbs/IMG-9812.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 640
+        }
+      ]
+    },
+    {
+      "slug": "other",
+      "title": "Other",
+      "section": "Other",
+      "blurb": "",
+      "photos": [
+        {
+          "src": "photos/other/00-BAB9656.jpg",
+          "thumb": "photos/other/thumbs/00-BAB9656.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/039A0648.jpg",
+          "thumb": "photos/other/thumbs/039A0648.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/039A1173.jpg",
+          "thumb": "photos/other/thumbs/039A1173.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 449,
+          "h": 800
+        },
+        {
+          "src": "photos/other/039A1400.jpg",
+          "thumb": "photos/other/thumbs/039A1400.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/67677816.jpg",
+          "thumb": "photos/other/thumbs/67677816.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/67678348.jpg",
+          "thumb": "photos/other/thumbs/67678348.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB0152.jpg",
+          "thumb": "photos/other/thumbs/BAB0152.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB0223.jpg",
+          "thumb": "photos/other/thumbs/BAB0223.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 533,
+          "h": 800
+        },
+        {
+          "src": "photos/other/BAB0540.jpg",
+          "thumb": "photos/other/thumbs/BAB0540.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB8120.jpg",
+          "thumb": "photos/other/thumbs/BAB8120.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB8387.jpg",
+          "thumb": "photos/other/thumbs/BAB8387.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB8411.jpg",
+          "thumb": "photos/other/thumbs/BAB8411.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB8443.jpg",
+          "thumb": "photos/other/thumbs/BAB8443.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB8594.jpg",
+          "thumb": "photos/other/thumbs/BAB8594.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB8939.jpg",
+          "thumb": "photos/other/thumbs/BAB8939.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB8999.jpg",
+          "thumb": "photos/other/thumbs/BAB8999.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB9583.jpg",
+          "thumb": "photos/other/thumbs/BAB9583.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB9592.jpg",
+          "thumb": "photos/other/thumbs/BAB9592.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/BAB9608.jpg",
+          "thumb": "photos/other/thumbs/BAB9608.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        },
+        {
+          "src": "photos/other/FISH4966.jpg",
+          "thumb": "photos/other/thumbs/FISH4966.jpg",
+          "caption": "",
+          "alt": "",
+          "w": 800,
+          "h": 533
+        }
+      ]
+    }
+  ]
+}

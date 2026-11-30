@@ -106,8 +106,12 @@
     .detail h2 { font-size: 24px; }
   }
 </style>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/app-theme.css">
+<link rel="stylesheet" href="/assets/retro.css">
 </head>
-<body>
+<body data-page="app">
+<div id="site-header"></div>
 <div class="wrap">
   <div class="block-title"><h1>UNL Majors: Who&rsquo;s Studying What</h1></div>
 
@@ -161,6 +165,8 @@
   </div>
 </div>
 
+<div id="site-footer"></div>
+<script src="/assets/site.js"></script>
 <script>
 (function () {
   var PAGE = 20, shown = PAGE, D = null, all = [], current = null, stackBy = 'level';
@@ -168,7 +174,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
   var fmt = function (n) { return n.toLocaleString('en-US'); };
-  var PALETTE = ['#ba1f1f', '#3a59a5', '#fec564', '#4d4d4d', '#2e8b8b', '#8a5a9e', '#9a9a9a', '#e07b39', '#6f9e3a', '#c97b9a'];
+  var PALETTE = ['#0a6bb5', '#3aa83a', '#f5b630', '#0b2a4a', '#19b5e8', '#8a5a9e', '#7a8fa3', '#e07b39', '#6f9e3a', '#c97b9a'];
   var RK_ONLY = '__raikes';
   var LEVELS = ["Bachelor's", "Master's", 'Doctoral', 'Law & veterinary', 'Certificate / specialist', 'Non-degree / other'];
 
@@ -247,7 +253,7 @@
     var pts = t.map(function (v, i) { return [p + i * (w - 2 * p) / (t.length - 1), h - p - v / max * (h - 2 * p)]; });
     var d = pts.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('');
     var l = pts[pts.length - 1];
-    return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#4d4d4d" stroke-width="1.6"/><circle cx="' + l[0] + '" cy="' + l[1] + '" r="3" fill="#ba1f1f"/></svg>';
+    return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#0a6bb5" stroke-width="1.8"/><circle cx="' + l[0] + '" cy="' + l[1] + '" r="3.5" fill="#3aa83a"/></svg>';
   }
 
   function renderList() {

@@ -1,0 +1,146 @@
+/* Retro-future layer on top of the Frutiger Aero base: space-age twilight, neon grid horizon,
+   window title bars and ray stripes. Load last. Delete the <link> to go back to plain aero. */
+@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Michroma&family=Space+Mono:wght@400;700&display=swap");
+
+:root {
+  --neon: #35f2ff;
+  --ray: linear-gradient(90deg, #ff7a3d, #ffd36b 40%, #35f2ff);
+  --display: "Michroma", "Eurostile", "Exo 2", sans-serif;
+  --head: "Exo 2", "Open Sans", sans-serif;
+  --mono: "Space Mono", ui-monospace, Menlo, monospace;
+  --radius: 14px;
+}
+
+/* Backdrop */
+body { background: linear-gradient(180deg, #071340 0%, #0c367f 32%, #1163a8 64%, #0f7f9e 100%) fixed; }
+body::before {
+  background:
+    radial-gradient(45% 30% at 84% 2%, rgba(120, 235, 255, .55), transparent 70%),
+    radial-gradient(40% 28% at 6% 40%, rgba(150, 110, 255, .3), transparent 70%),
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent) 0 0 / 190px 170px,
+    radial-gradient(1px 1px at 90px 120px, rgba(255, 255, 255, .8), transparent) 0 0 / 150px 210px,
+    radial-gradient(2px 2px at 160px 60px, rgba(160, 245, 255, .9), transparent) 0 0 / 310px 260px;
+}
+body::after {
+  left: -60%; right: -60%; height: 38vh; opacity: .75;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 78px, rgba(53, 242, 255, .7) 78px 80px),
+    repeating-linear-gradient(180deg, transparent 0 38px, rgba(53, 242, 255, .6) 38px 40px);
+  transform: perspective(320px) rotateX(56deg); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 55%); mask-image: linear-gradient(180deg, transparent, #000 55%);
+}
+
+/* Glass: crisper, chrome-edged */
+.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .94), rgba(221, 243, 255, .86));
+  border: 1px solid #fff;
+  box-shadow: 0 0 0 1px rgba(53, 242, 255, .5), 0 0 26px rgba(53, 242, 255, .18), 0 18px 40px rgba(2, 8, 40, .35), inset 0 1px 0 #fff;
+}
+a.card:hover, a.award:hover { box-shadow: 0 0 0 2px var(--neon), 0 0 34px rgba(53, 242, 255, .45), 0 20px 44px rgba(2, 8, 40, .4); }
+
+/* Type */
+h1, h2, h3 { font-family: var(--head); }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(28px, 4.8vw, 50px); letter-spacing: 0; line-height: 1.25; }
+.hero .grad-text { background: linear-gradient(90deg, #0a2458, #0a69b4 60%, #0b8794); -webkit-background-clip: text; background-clip: text; }
+.page-head .grad-text { background: linear-gradient(180deg, #fff 20%, #b9f4ff 55%, #6fdcff); -webkit-background-clip: text; background-clip: text; }
+.page-head h1::after, .section-head h2::after { content: ""; display: block; width: 130px; height: 5px; margin-top: 12px; border-radius: 99px; background: var(--ray); }
+.section-head h2 { font-family: var(--display); font-weight: 400; font-size: clamp(20px, 2.6vw, 27px); letter-spacing: .02em; color: #fff; }
+.section-head a, .page-head p, .page-head a:not(.btn), .chip-label, .gallery-intro { color: #d9fbff; }
+.kicker { font-family: var(--mono); }
+
+/* Header */
+.brand { font-family: var(--display); font-weight: 400; font-size: 15px; }
+.site-header .chrome, .site-header nav a:not(.btn), .menu-btn { border-radius: 10px; }
+.site-header nav a:not(.btn) { font-family: var(--head); font-weight: 700; }
+.site-header nav a[aria-current="page"]:not(.btn) { box-shadow: inset 0 -3px 0 #ff8a3d, 0 1px 4px rgba(10, 100, 180, .25); }
+.orb { box-shadow: 0 0 10px var(--neon), inset 0 -3px 5px rgba(0, 60, 140, .35); }
+
+/* Buttons and chips */
+.btn, .btn::before, .chip { border-radius: 8px; }
+.btn { font-family: var(--head); letter-spacing: .02em; }
+.btn:hover { box-shadow: 0 0 18px rgba(53, 242, 255, .8), inset 0 1px 0 rgba(255, 255, 255, .8); }
+.chip { font-family: var(--head); }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--neon), 0 0 16px rgba(53, 242, 255, .65), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.chip small, .pill, .story .top, .timeline .meta, .honors small, .award small { font-family: var(--mono); }
+.pill { border-radius: 5px; }
+
+/* Window title bars, 1.0-web style */
+.panel, .hero { overflow: hidden; }
+.hero { position: relative; padding-top: clamp(56px, 6vw, 80px); }
+.hero::before, .panel h2 { background: linear-gradient(180deg, #4cc4f5 0%, #1672c8 48%, #0b3f8f 100%); border-bottom: 2px solid var(--neon); }
+.hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30px; }
+.hero::after { content: ""; position: absolute; top: 9px; right: 52px; width: 12px; height: 12px; border-radius: 2px; background: #e8f9ff; box-shadow: 18px 0 0 #e8f9ff, 36px 0 0 #ff8a3d; }
+.panel h2 {
+  position: relative; margin: calc(-1 * clamp(22px, 3vw, 34px)) calc(-1 * clamp(22px, 3vw, 34px)) 22px;
+  padding: 11px 90px 11px 20px; color: #fff; font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .06em;
+}
+.panel h2::after { content: ""; position: absolute; top: calc(50% - 5px); right: 52px; width: 10px; height: 10px; border-radius: 2px; background: #e8f9ff; box-shadow: 16px 0 0 #e8f9ff, 32px 0 0 #ff8a3d; }
+.honors a { color: var(--ink); text-decoration-color: #ff8a3d; text-underline-offset: 3px; }
+
+/* A small ringed planet behind the hero photos */
+.frames { z-index: 0; }
+.frames::before { content: ""; position: absolute; z-index: -1; right: -2%; top: -4%; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff7d6, #ffb35c 32%, #f0567a 68%, #6b3fd0); box-shadow: 0 0 34px rgba(255, 140, 90, .55); }
+.frames::after { content: ""; position: absolute; z-index: -1; right: -9%; top: 12%; width: 230px; height: 52px; border: 4px solid rgba(20, 150, 200, .65); border-radius: 50%; transform: rotate(-18deg); }
+.frame { border-radius: 8px; padding: 6px; box-shadow: 0 0 0 1px var(--neon), 0 14px 30px rgba(8, 40, 100, .35); }
+.photo { border-radius: 10px; padding: 4px; box-shadow: 0 10px 26px rgba(2, 8, 40, .45); }
+.photo:hover { box-shadow: 0 0 0 2px var(--neon), 0 0 30px rgba(53, 242, 255, .55); }
+.photo img { border-radius: 7px; }
+
+/* Awards */
+.awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 22px; }
+.award { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; padding: 24px; text-decoration: none; color: var(--ink); transition: transform .2s, box-shadow .2s; }
+.award:hover { transform: translateY(-3px); color: var(--ink); }
+.award b { display: block; font: 800 20px/1.25 var(--head); }
+.award small { display: block; margin-top: 6px; color: var(--ink-soft); font-size: 12.5px; }
+.award .out { font-size: 22px; color: var(--blue); }
+.medal { position: relative; width: 66px; height: 66px; border-radius: 50%; background: conic-gradient(from 20deg, #fff3b0, #d99a1b, #fff8d0, #c8860f, #ffe58a, #fff3b0); box-shadow: 0 0 18px rgba(255, 190, 60, .6), inset 0 0 0 3px rgba(255, 255, 255, .6); }
+.medal::after { content: "★"; position: absolute; inset: 9px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 24px; background: radial-gradient(circle at 35% 25%, #7fe0ff, #0a69b4 60%, #0a2458); }
+
+/* Standalone apps */
+.block-title { background: linear-gradient(180deg, #4cc4f5 0%, #1672c8 48%, #0b3f8f 100%); border-bottom: 2px solid var(--neon); }
+.block-title h1 { background: none; color: #fff; font: 400 clamp(19px, 3.2vw, 28px)/1.35 var(--display); }
+.dek, .count, .detail h2, .also, .tabs span, .legend { color: #eafcff; }
+.row h2, .card h2, .stat b, .num b { font-family: var(--head); }
+
+@media (max-width: 640px) { .award { grid-template-columns: auto 1fr; } .award .out { display: none; } }
+@media print { .page-head .grad-text { background: none; color: #000; } .panel h2 { background: none; color: #000; } .panel h2::after, .page-head h1::after { display: none; } }
+
+/* ---- Cyberspace accents (a nod to early-2000s digital worlds) ---------------- */
+:root { --ray: linear-gradient(90deg, #c07bff, #35f2ff 55%, #9dff5c); }
+body { background: linear-gradient(180deg, #1b0f55 0%, #14307a 30%, #1163a8 64%, #0f7f9e 100%) fixed; }
+/* Still backdrop: stars, glows, wireframe solids and circuit traces */
+body::before {
+  animation: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='520' viewBox='0 0 320 520' fill='none'%3E%3Cpath d='M0 60 H70 L110 100 V190' stroke='%2335f2ff' stroke-width='2' opacity='.55'/%3E%3Cpath d='M0 250 H40 L80 290 H150' stroke='%239dff5c' stroke-width='2' opacity='.55'/%3E%3Cpath d='M0 400 H90 L130 360 H170 V300' stroke='%23c07bff' stroke-width='2' opacity='.55'/%3E%3Cpath d='M0 470 H60 L90 500' stroke='%2335f2ff' stroke-width='2' opacity='.55'/%3E%3Ccircle cx='110' cy='190' r='5' fill='%2335f2ff' opacity='.85'/%3E%3Ccircle cx='110' cy='190' r='11' stroke='%2335f2ff' stroke-width='1.5' opacity='.4'/%3E%3Ccircle cx='150' cy='290' r='5' fill='%239dff5c' opacity='.85'/%3E%3Ccircle cx='150' cy='290' r='11' stroke='%239dff5c' stroke-width='1.5' opacity='.4'/%3E%3Ccircle cx='170' cy='300' r='5' fill='%23c07bff' opacity='.85'/%3E%3Ccircle cx='170' cy='300' r='11' stroke='%23c07bff' stroke-width='1.5' opacity='.4'/%3E%3Ccircle cx='90' cy='500' r='5' fill='%2335f2ff' opacity='.85'/%3E%3Ccircle cx='90' cy='500' r='11' stroke='%2335f2ff' stroke-width='1.5' opacity='.4'/%3E%3C/svg%3E") left 0 top 46% / 250px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='520' viewBox='0 0 320 520' fill='none'%3E%3Cpath d='M320 40 H250 L210 80 H160' stroke='%23c07bff' stroke-width='2' opacity='.55'/%3E%3Cpath d='M320 180 H290 L250 220 V320' stroke='%2335f2ff' stroke-width='2' opacity='.55'/%3E%3Cpath d='M320 380 H230 L190 420 V470' stroke='%239dff5c' stroke-width='2' opacity='.55'/%3E%3Ccircle cx='160' cy='80' r='5' fill='%23c07bff' opacity='.85'/%3E%3Ccircle cx='160' cy='80' r='11' stroke='%23c07bff' stroke-width='1.5' opacity='.4'/%3E%3Ccircle cx='250' cy='320' r='5' fill='%2335f2ff' opacity='.85'/%3E%3Ccircle cx='250' cy='320' r='11' stroke='%2335f2ff' stroke-width='1.5' opacity='.4'/%3E%3Ccircle cx='190' cy='470' r='5' fill='%239dff5c' opacity='.85'/%3E%3Ccircle cx='190' cy='470' r='11' stroke='%239dff5c' stroke-width='1.5' opacity='.4'/%3E%3C/svg%3E") right 0 top 30% / 250px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='120' viewBox='0 0 110 120' fill='none' stroke='%23c07bff' stroke-width='2' stroke-linejoin='round' opacity='.7'%3E%3Cpath d='M55 6 L102 33 V87 L55 114 L8 87 V33 Z M8 33 L55 60 L102 33 M55 60 V114'/%3E%3C/svg%3E") right 4% top 6% / 74px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120' viewBox='0 0 90 120' fill='none' stroke='%239dff5c' stroke-width='2' stroke-linejoin='round' opacity='.65'%3E%3Cpath d='M45 4 L86 60 L45 116 L4 60 Z M4 60 L45 76 L86 60 M45 4 V76 V116'/%3E%3C/svg%3E") left 3% top 17% / 46px no-repeat,
+    radial-gradient(45% 30% at 84% 2%, rgba(120, 235, 255, .5), transparent 70%),
+    radial-gradient(42% 30% at 6% 38%, rgba(185, 100, 255, .38), transparent 70%),
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent) 0 0 / 190px 170px,
+    radial-gradient(1px 1px at 90px 120px, rgba(255, 255, 255, .8), transparent) 0 0 / 150px 210px,
+    radial-gradient(2px 2px at 160px 60px, rgba(160, 245, 255, .9), transparent) 0 0 / 310px 260px;
+}
+/* A few bubbles, held still */
+.bubbles span { animation: none; opacity: .4; }
+.bubbles span:nth-child(1) { bottom: 22%; }
+.bubbles span:nth-child(2) { bottom: 62%; }
+.bubbles span:nth-child(3) { display: none; }
+.bubbles span:nth-child(4) { bottom: 8%; }
+.bubbles span:nth-child(5) { display: none; }
+
+/* Heading rays become circuit traces ending in a node */
+.page-head h1::after, .section-head h2::after {
+  width: 170px; height: 12px; border-radius: 0;
+  background:
+    radial-gradient(circle 5px at calc(100% - 6px) 50%, #9dff5c 96%, transparent 100%),
+    var(--ray) left center / calc(100% - 14px) 3px no-repeat;
+  filter: drop-shadow(0 0 5px rgba(53, 242, 255, .7));
+}
+.site-header nav a[aria-current="page"]:not(.btn) { box-shadow: inset 0 -3px 0 #9b4dff, 0 1px 4px rgba(10, 100, 180, .25); }
+.hero::before, .panel h2, .block-title { background: linear-gradient(180deg, #5cc9f7 0%, #2a5fd0 48%, #35178a 100%); border-bottom-color: #9dff5c; }
+.hero::after { box-shadow: 18px 0 0 #e8f9ff, 36px 0 0 #9dff5c; }
+.panel h2::after { box-shadow: 16px 0 0 #e8f9ff, 32px 0 0 #9dff5c; }
+/* Portal rings around the planet */
+.frames::after { border-color: rgba(130, 70, 230, .7); box-shadow: 0 0 0 7px rgba(53, 242, 255, .35), 0 0 0 14px rgba(130, 230, 90, .3); }
