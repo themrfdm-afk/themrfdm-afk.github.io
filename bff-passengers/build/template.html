@@ -80,7 +80,7 @@ position:relative;box-sizing:border-box;background:var(--bg);color:var(--ink);fo
 <div class="top">
   <div>
     <h2>Nebraska air travel explorer</h2>
-    <p>Monthly passengers, seats and flights at eight Nebraska airports, Jan 2014 – Jul 2026, in plain numbers. First the six regional airports on their own, then side by side, then how far above them Lincoln and Omaha sit.</p>
+    <p>Monthly passengers, seats and flights at eight Nebraska airports, January 2014 through July 2026. The six regional airports appear first, then together, then compared with Lincoln and Omaha.</p>
   </div>
 </div>
 
@@ -104,27 +104,27 @@ position:relative;box-sizing:border-box;background:var(--bg);color:var(--ink);fo
 <div class="hint" id="nx-hint"></div>
 
 <h3>Each regional airport, by its own numbers</h3>
-<p>One panel per airport, each with its own vertical scale so you can see its real ups and downs. The dashed line is the airport’s average month in 2019, before COVID. Hover any panel to read that month across all of them.</p>
+<p>Each panel has its own vertical scale. The dashed line marks the airport’s average month in 2019, before COVID-19. Hovering over a panel shows that month for every airport.</p>
 <div class="row"><div class="chips" id="nx-chips" role="group" aria-label="Regional airports"></div></div>
-<p class="keyn">† Alliance and Chadron are not tied to a major airline. Their Essential Air Service flights are run by small independent carriers, not a major airline’s regional brand such as United Express.</p>
+<p class="keyn">† Alliance and Chadron are not tied to a major airline. Essential Air Service flights there are operated by small independent carriers, not a major airline’s regional brand such as United Express.</p>
 <div class="smgrid" id="nx-sm"></div>
 
 <h3>The regional airports together</h3>
 <p id="nx-cmpsub"></p>
-<div class="legend" id="nx-clegend"></div>
+<div class="chips" id="nx-clegend" role="group" aria-label="Airports shown on the regional chart" style="margin:10px 0 2px"></div>
 <div class="wrap" id="nx-cmp"><svg id="nx-csvg" role="img"></svg><div class="tip" id="nx-ctip"></div></div>
 
-<h3>The gap: how far above are Lincoln and Omaha?</h3>
+<h3>The gap: Lincoln and Omaha vs. the regional airports</h3>
 <p id="nx-gapsub"></p>
 <div class="wrap" id="nx-gap"><svg id="nx-gsvg" role="img"></svg></div>
 
 <h3>All eight on one scale</h3>
 <p id="nx-allsub"></p>
-<div class="legend" id="nx-alegend"></div>
+<div class="chips" id="nx-alegend" role="group" aria-label="Airports shown on the all-airport chart" style="margin:10px 0 2px"></div>
 <div class="wrap" id="nx-all"><svg id="nx-asvg" role="img"></svg><div class="tip" id="nx-atip"></div></div>
 
 <h3>What changed: airline service timeline</h3>
-<p>The numbered markers on the charts match this list, and you can click a number on any chart for details. The gray “no service” bands are computed from the data (three or more months with zero departing passengers); the list explains what was happening. Lincoln and Omaha have no changes marked because I found no clear, dated route changes for them, and events with vague or conflicting dates were left out. Allegiant has also flown Las Vegas–Grand Island since 2008, before this data begins, so it has no marker.</p>
+<p>Numbered markers on the charts correspond to this list. Clicking a marker opens details. Gray “no service” bands mark three or more consecutive months with zero departing passengers in the federal data.</p>
 <ol class="tl" id="nx-tl"></ol>
 
 <h3>Seasonality</h3>
@@ -207,6 +207,10 @@ const BIG=["LNK","OMA"];
 const chips=$("nx-chips");
 AIR.filter(x=>!BIG.includes(x[0])).forEach(([a,n,c])=>{const b=document.createElement("button");b.className="chip";b.style.setProperty("--c","var("+c+")");b.innerHTML="<i></i>"+a+" <span style='color:var(--ink2)'>"+n+"</span>";
   b.setAttribute("aria-pressed","true");b.onclick=()=>{if(st.active.has(a)){if(st.active.size>1)st.active.delete(a)}else st.active.add(a);drawAll()};b.dataset.a=a;chips.appendChild(b)});
+const mkChip=(host,a,n,c,on)=>{const b=document.createElement("button");b.className="chip";b.style.setProperty("--c","var("+c+")");b.innerHTML="<i></i>"+a+" <span style='color:var(--ink2)'>"+n+"</span>";b.setAttribute("aria-pressed","true");b.onclick=on;b.dataset.a=a;host.appendChild(b)};
+const cch=$("nx-clegend"),ach=$("nx-alegend");st.allActive=new Set(AIR.map(x=>x[0]));
+AIR.filter(x=>!BIG.includes(x[0])).forEach(([a,n,c])=>mkChip(cch,a,n,c,()=>{if(st.active.has(a)){if(st.active.size>1)st.active.delete(a)}else st.active.add(a);drawAll()}));
+AIR.forEach(([a,n,c])=>mkChip(ach,a,n,c,()=>{if(st.allActive.has(a)){if(st.allActive.size>1)st.allActive.delete(a)}else st.allActive.add(a);drawAllSix()}));
 const hch=$("nx-hchips");
 AIR.forEach(([a,n,c])=>{const b=document.createElement("button");b.className="chip";b.style.setProperty("--c","var("+c+")");b.innerHTML="<i></i>"+a+(n.endsWith("\u2020")?"\u2020":"");b.onclick=()=>{st.heat=a;drawHeat();syncChips()};b.dataset.a=a;hch.appendChild(b)});
 $("nx-hvol").onclick=()=>{st.share=false;drawHeat();syncChips()};
@@ -341,17 +345,17 @@ function drawLines(svg,tip,wrap,list){
   drawNotes(svg,x,T,H-B,T,list.map(q=>q[0]),a0,a1,W);
 }
 const legendOf=list=>list.map(([a,n,c])=>"<span><i style=\"background:var("+c+")\"></i>"+a+" "+n+"</span>").join("");
-$("nx-alegend").innerHTML=legendOf(AIR);
 function drawCmp(){
   const list=AIR.filter(x=>st.active.has(x[0])&&!BIG.includes(x[0]));
-  $("nx-cmpsub").textContent=METRICS[st.metric].label+" for the regional airports on one shared scale. Hover to compare any month.";
-  $("nx-clegend").innerHTML=legendOf(list);
+  $("nx-cmpsub").textContent=METRICS[st.metric].label+", regional airports on one shared scale. Select airports below.";
+  cch.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",st.active.has(b.dataset.a)));
   drawLines($("nx-csvg"),$("nx-ctip"),$("nx-cmp"),list);
 }
 function drawAllSix(){
   const m=METRICS[st.metric];
-  $("nx-allsub").textContent=m.kind==="ratio"?"All eight airports on one scale. Load factor is a percentage, so nothing gets crushed here.":"All eight airports on one plain scale ("+m.label.toLowerCase()+"). Omaha is so much larger that the regional airports hug the bottom of the chart. That is the gap, drawn to scale.";
-  drawLines($("nx-asvg"),$("nx-atip"),$("nx-all"),AIR);
+  $("nx-allsub").textContent=m.kind==="ratio"?"All eight airports on one scale. Load factor is a percentage, so airport size does not distort the comparison. Select airports below.":"All eight airports on one plain scale ("+m.label.toLowerCase()+"). Omaha\u2019s total dwarfs the regional airports. Select airports below.";
+  ach.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",st.allActive.has(b.dataset.a)));
+  drawLines($("nx-asvg"),$("nx-atip"),$("nx-all"),AIR.filter(x=>st.allActive.has(x[0])));
 }
 
 /* ---------- overview strip + brush ---------- */
@@ -392,7 +396,7 @@ function drawHeat(){
   const cw=(W-L-R)/12,ch=Math.max(16,Math.min(24,cw*.55)),H=T+ch*years.length+4;
   hsvg.setAttribute("viewBox","0 0 "+W+" "+H);hsvg.setAttribute("height",H);hsvg.innerHTML="";
   hsvg.setAttribute("aria-label","Heatmap of "+METRICS[k].label+" by month and year for "+a);
-  $("nx-heatsub").textContent=st.share?"Each month relative to that year's average month, so you see the shape of the seasons (1.0× = an average month) regardless of airport size.":"Each cell is one month of "+METRICS[k].label.toLowerCase()+" at "+a+" – "+DATA.names[a].replace(/ \(.*\)/,"")+". Darker means more.";
+  $("nx-heatsub").textContent=st.share?"Each month relative to that year's average month (1.0× is average), which shows seasonal shape regardless of airport size.":"Each cell is one month of "+METRICS[k].label.toLowerCase()+" at "+a+" – "+DATA.names[a].replace(/ \(.*\)/,"")+". Darker means more.";
   const yAvg={};years.forEach(y=>{const q=[];v.forEach((z,i)=>{if(yr(i)===y&&z!=null)q.push(z)});yAvg[y]=q.length?q.reduce((s,t)=>s+t,0)/q.length:0});
   const cv=i=>{const z=v[i];if(z==null)return null;return st.share?(yAvg[yr(i)]?z/yAvg[yr(i)]:0):z};
   let mx=0;for(let i=0;i<N;i++){const z=cv(i);if(z!=null&&z>mx)mx=z}
@@ -428,14 +432,14 @@ function drawTable(){
 /* ---------- misc ---------- */
 function drawHint(){
   const [a0,a1]=st.range;
-  $("nx-hint").textContent=st.metric==="pax_arr"?"Arrivals use BTS T-100 Domestic Market data (U.S. carriers), which counts passengers by origin\u2013destination and differs from the segment data used for the other metrics.":"";
+  $("nx-hint").textContent=st.metric==="pax_arr"?"Arrivals come from BTS T-100 Domestic Market data for U.S. carriers, which counts passengers by origin and destination. It differs from the segment data used for the other metrics.":"";
   $("nx-range").textContent=lab(a0)+" \u2013 "+lab(a1)+" ("+(a1-a0+1)+" months)";
 }
 $("nx-csv").onclick=()=>{
   const act=AIR,h=["month"].concat(act.map(a=>a[0]));const [a0,a1]=st.range;const rows=[h.join(",")];
   for(let i=a0;i<=a1;i++)rows.push([M[i]].concat(act.map(([a])=>{const v=val(a,i);return v==null?"":+v.toFixed(2)})).join(","));
   const u=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download="nebraska_"+st.metric+(isIdx()?"_indexed":"")+".csv";l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-$("nx-note").innerHTML="<b>Source:</b> U.S. Bureau of Transportation Statistics, T-100 Segment Summary by Origin Airport (data.bts.gov, r495-tyji) for departures, seats, flights, load factor and freight; T-100 Domestic Market, U.S. carriers (transtats.bts.gov) for arrivals. Shaded bands mark 3+ consecutive months with zero departing passengers. 2026 data runs through July. \u2020 Alliance and Chadron: Essential Air Service to Denver is flown by small independent carriers rather than a major airline or its regional partner; see the DOT\u2019s <a href=\"https://downloads.regulations.gov/DOT-OST-2000-8322-0199/attachment_1.pdf\">July 2025 order</a>, <a href=\"https://ch-aviation.com/portal/news/76302-dot-selects-denver-air-connection-for-eas-at-alliance-ne\">ch-aviation</a> and <a href=\"https://nebraskapublicmedia.org/en/news/news-articles/chadron-alliance-will-continue-flights-to-denver-colorado-with-eas-contract-renewal/\">Nebraska Public Media</a>.";
+$("nx-note").innerHTML="<b>Source:</b> U.S. Bureau of Transportation Statistics, T-100 Segment Summary by Origin Airport (data.bts.gov, r495-tyji) for departures, seats, flights, load factor and freight; T-100 Domestic Market, U.S. carriers (transtats.bts.gov) for arrivals. Shaded bands mark 3+ consecutive months with zero departing passengers. 2026 data runs through July. \u2020 Alliance and Chadron: Essential Air Service flights to Denver are operated by small independent carriers rather than a major airline or its regional partner. Sources: the DOT\u2019s <a href=\"https://downloads.regulations.gov/DOT-OST-2000-8322-0199/attachment_1.pdf\">July 2025 order</a>, <a href=\"https://ch-aviation.com/portal/news/76302-dot-selects-denver-air-connection-for-eas-at-alliance-ne\">ch-aviation</a> and <a href=\"https://nebraskapublicmedia.org/en/news/news-articles/chadron-alliance-will-continue-flights-to-denver-colorado-with-eas-contract-renewal/\">Nebraska Public Media</a>.";
 const gsvg=$("nx-gsvg"),gapW=$("nx-gap");
 function drawGap(){
   const k=st.metric,m=METRICS[k],[a0,a1]=st.range,W=gapW.clientWidth||600,narrow=W<520;
@@ -455,7 +459,7 @@ function drawGap(){
     const a=document.createElementNS(NS,"tspan");a.style.fill=css("--ink");a.style.fontWeight="600";a.textContent=fv(r.v,k,false)+(m.kind==="sum"?"/mo":"");t2.appendChild(a);
     if(m.kind==="sum"&&!narrow&&lbf&&lbf.v>0&&r.v!=null){const b=document.createElementNS(NS,"tspan");b.style.fill=css("--muted");b.textContent=r.a==="LBF"?"  \u00B7  baseline":"  \u00B7  "+mult(r.v/lbf.v)+"\u00D7 N. Platte";t2.appendChild(b)}});
   const sub=$("nx-gapsub"),g=n=>{const r=rows.find(q=>q.a===n);return lbf&&lbf.v>0&&r&&r.v?Math.round(r.v/lbf.v).toLocaleString("en-US"):null};
-  sub.textContent=m.kind==="ratio"?"Load factor is a percentage, so airport size doesn\u2019t dominate it. These bars are directly comparable.":"Average month in the selected period ("+m.label.toLowerCase()+"). The multipliers compare each airport with North Platte: Lincoln runs about "+g("LNK")+"\u00D7 its numbers and Omaha about "+g("OMA")+"\u00D7.";
+  sub.textContent=m.kind==="ratio"?"Load factor is a percentage, so airport size does not distort the comparison.":"Average month in the selected period ("+m.label.toLowerCase()+"). Multipliers compare each airport with North Platte. Lincoln averages about "+g("LNK")+" times North Platte\u2019s total and Omaha about "+g("OMA")+" times.";
 }
 function drawAll(){closeNote();syncChips();drawHint();drawSM();drawCmp();drawGap();drawAllSix();drawOverview();drawHeat();drawTable();post()}
 function post(){try{parent!==window&&parent.postMessage({nxHeight:root.scrollHeight},"*")}catch(e){}}
