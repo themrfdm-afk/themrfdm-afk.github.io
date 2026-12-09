@@ -123,6 +123,11 @@ position:relative;box-sizing:border-box;background:var(--bg);color:var(--ink);fo
 <div class="chips" id="nx-alegend" role="group" aria-label="Airports shown on the all-airport chart" style="margin:10px 0 2px"></div>
 <div class="wrap" id="nx-all"><svg id="nx-asvg" role="img"></svg><div class="tip" id="nx-atip"></div></div>
 
+<h3>Change since COVID</h3>
+<p id="nx-chgsub"></p>
+<div class="row"><div class="seg" role="group" aria-label="Comparison year"><button id="nx-b19" aria-pressed="true">vs. 2019</button><button id="nx-b20" aria-pressed="false">vs. 2020</button></div></div>
+<div class="wrap" id="nx-chg"><svg id="nx-chgsvg" role="img"></svg></div>
+
 <h3>What changed: airline service timeline</h3>
 <p>Numbered markers on the charts correspond to this list. Clicking a marker opens details. Gray “no service” bands mark three or more consecutive months with zero departing passengers in the federal data.</p>
 <ol class="tl" id="nx-tl"></ol>
@@ -182,7 +187,7 @@ const SER={};AIR.forEach(([a])=>{SER[a]={};Object.keys(METRICS).forEach(k=>SER[a
 const idxOf=m=>M.indexOf(m);
 const base2019=(a,k)=>{const v=SER[a][k].filter((_,i)=>yr(i)===2019&&_!=null);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
 
-const st={metric:"pax_dep",idx:false,active:new Set(["BFF","GRI","EAR","LBF","AIA","CDR"]),range:[0,N-1],an:{covid:true,svc:true,gaps:true},heat:"BFF",share:false,hover:null,same:false};
+const st={metric:"pax_dep",idx:false,active:new Set(["BFF","GRI","EAR","LBF","AIA","CDR"]),range:[0,N-1],an:{covid:true,svc:true,gaps:true},base:2019,heat:"BFF",share:false,hover:null,same:false};
 const css=v=>getComputedStyle(root).getPropertyValue(v).trim();
 const NS="http://www.w3.org/2000/svg";
 function mk(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
@@ -425,7 +430,7 @@ function drawTable(){
     if(m.kind==="ratio"){const P=DATA.s[a].pax_dep,S=DATA.s[a].seats;let p=0,s=0;for(let i=a0;i<=a1;i++){p+=P[i];s+=S[i]}overall=s?100*p/s:null;avg=cnt?tot/cnt:null;
       let p9=0,s9=0;for(let i=0;i<N;i++)if(yr(i)===2019){p9+=P[i];s9+=S[i]}const o9=s9?100*p9/s9:null;vs=overall!=null&&o9!=null?(overall-o9>=0?"+":"")+(overall-o9).toFixed(1)+" pts":"–"}
     else{overall=tot;avg=cnt?tot/cnt:null;const b=base2019(a,k);vs=b&&avg!=null?((avg/b-1)>=0?"+":"")+Math.round((avg/b-1)*100)+"%":"–"}
-    return "<tr><td><i style='background:var("+c+")'></i>"+a+" "+nm+"</td><td>"+(overall==null?"–":fv(overall,k,false))+"</td><td>"+(avg==null?"–":fv(avg,k,false))+"</td><td>"+(pk<0?"–":fv(pv,k,false)+" ("+lab(pk)+")")+"</td><td>"+vs+"</td></tr>"});
+    return {o:overall,h:"<tr><td><i style='background:var("+c+")'></i>"+a+" "+nm+"</td><td>"+(overall==null?"–":fv(overall,k,false))+"</td><td>"+(avg==null?"–":fv(avg,k,false))+"</td><td>"+(pk<0?"–":fv(pv,k,false)+" ("+lab(pk)+")")+"</td><td>"+vs+"</td></tr>"}}).sort((p,q)=>(q.o??-1)-(p.o??-1)).map(r=>r.h);
   $("nx-table").innerHTML="<table><thead><tr><th>Airport</th><th>"+(m.kind==="ratio"?"Overall":"Total")+"</th><th>Monthly average</th><th>Peak month</th><th>vs. 2019 avg</th></tr></thead><tbody>"+rows.join("")+"</tbody></table>";
 }
 
@@ -461,7 +466,33 @@ function drawGap(){
   const sub=$("nx-gapsub"),g=n=>{const r=rows.find(q=>q.a===n);return lbf&&lbf.v>0&&r&&r.v?Math.round(r.v/lbf.v).toLocaleString("en-US"):null};
   sub.textContent=m.kind==="ratio"?"Load factor is a percentage, so airport size does not distort the comparison.":"Average month in the selected period ("+m.label.toLowerCase()+"). Multipliers compare each airport with North Platte. Lincoln averages about "+g("LNK")+" times North Platte\u2019s total and Omaha about "+g("OMA")+" times.";
 }
-function drawAll(){closeNote();syncChips();drawHint();drawSM();drawCmp();drawGap();drawAllSix();drawOverview();drawHeat();drawTable();post()}
+const chgSvg=$("nx-chgsvg"),chgW=$("nx-chg");
+function drawChg(){
+  const k=st.metric,m=METRICS[k],W=chgW.clientWidth||600,narrow=W<520,base=st.base;
+  const l1=N-1,l0=l1-11,b0=M.indexOf(base+"-01"),b1=b0+11;
+  const agg=(a,i0,i1)=>{if(k==="load"){let p=0,s=0;for(let i=i0;i<=i1;i++){p+=DATA.s[a].pax_dep[i];s+=DATA.s[a].seats[i]}return s?100*p/s:null}
+    let s=0;for(let i=i0;i<=i1;i++){const z=SER[a][k][i];if(z!=null)s+=z}return s};
+  const rows=AIR.map(([a,n,c])=>{const b=agg(a,b0,b1),v=agg(a,l0,l1);let d=null;
+    if(b!=null&&v!=null)d=m.kind==="ratio"?v-b:(b>0?100*(v/b-1):null);return {a,n,c,b,v,d}}).sort((p,q)=>(q.d??-1e9)-(p.d??-1e9));
+  const ds=rows.map(r=>r.d).filter(z=>z!=null),lo=Math.min(0,...ds),hi=Math.max(0,...ds),rng=(hi-lo)||1;
+  const L=narrow?44:150,R=narrow?84:250,rh=28,T=2,H=T+rows.length*rh+2,bw=W-L-R,x0=L+bw*(-lo)/rng;
+  chgSvg.setAttribute("viewBox","0 0 "+W+" "+H);chgSvg.setAttribute("height",H);chgSvg.innerHTML="";
+  chgSvg.setAttribute("aria-label","Change in "+m.label.toLowerCase()+", 12 months ending "+lab(l1)+" compared with "+base);
+  const sg=z=>(z>=0?"+":"\u2212")+Math.abs(z).toFixed(1);
+  rows.forEach((r,j)=>{const y=T+j*rh;
+    const t1=mk("text",{x:L-8,y:y+rh/2+4,"text-anchor":"end"},chgSvg);t1.style.fill=css("--ink");t1.style.fontSize="12px";t1.textContent=narrow?r.a:r.a+" "+r.n;
+    if(r.d==null){const t0=mk("text",{x:x0+8,y:y+rh/2+4},chgSvg);t0.style.fontSize="12px";t0.textContent="n/a";return}
+    const w=Math.max(1.5,bw*Math.abs(r.d)/rng),bx=r.d>=0?x0:x0-w;
+    const rc=mk("rect",{x:bx,y:y+4,width:w,height:rh-8,fill:css(r.c),rx:2},chgSvg);mk("title",{},rc).textContent=r.a+": "+fv(r.b,k,false)+" in "+base+", "+fv(r.v,k,false)+" in the 12 months ending "+lab(l1);
+    const tx=r.d>=0?x0+w+8:x0+8,t2=mk("text",{x:tx,y:y+rh/2+4},chgSvg);t2.style.fontSize="12px";
+    const s1=document.createElementNS(NS,"tspan");s1.style.fill=css("--ink");s1.style.fontWeight="600";s1.textContent=m.kind==="ratio"?sg(r.d)+" pts":sg(r.d)+"%";t2.appendChild(s1);
+    if(!narrow){const s2=document.createElementNS(NS,"tspan");s2.style.fill=css("--muted");s2.textContent="  \u00B7  "+fv(r.b,k,false)+" \u2192 "+fv(r.v,k,false);t2.appendChild(s2)}});
+  mk("line",{x1:x0,x2:x0,y1:0,y2:H,stroke:css("--ink"),"stroke-width":1},chgSvg);
+  $("nx-chgsub").textContent=(m.kind==="ratio"?"Change in load factor, in percentage points":"Change in "+m.label.toLowerCase()+" (total)")+", comparing the 12 months ending "+lab(l1)+" with calendar year "+base+(base===2020?", the first year of COVID-19":", the last full year before COVID-19")+". This chart does not follow the date range above.";
+  $("nx-b19").setAttribute("aria-pressed",base===2019);$("nx-b20").setAttribute("aria-pressed",base===2020);
+}
+$("nx-b19").onclick=()=>{st.base=2019;drawChg()};$("nx-b20").onclick=()=>{st.base=2020;drawChg()};
+function drawAll(){closeNote();syncChips();drawHint();drawSM();drawCmp();drawGap();drawAllSix();drawChg();drawOverview();drawHeat();drawTable();post()}
 function post(){try{parent!==window&&parent.postMessage({nxHeight:root.scrollHeight},"*")}catch(e){}}
 drawAll();
 if(window.ResizeObserver){let t;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(drawAll,60)}).observe(root)}else addEventListener("resize",drawAll);
