@@ -87,14 +87,20 @@ var BINDER = {
     dark: 'No dark logo on a dark background without the white outline.',
     fx: 'No shadows, glows or unapproved shapes behind the logo.',
     squish: 'Don\'t stretch or distort the logo.',
-    color: 'No colors outside the approved palette.' }, ok: ['A crimson-and-gold version of the logo is approved.', 'Both the Jeffs and the Lady Jeffs have their own logos.'] }
+    color: 'No colors outside the approved palette.' }, ok: ['A crimson-and-gold version of the logo is approved.', 'Both the Jeffs and the Lady Jeffs have their own logos.'] },
+  gi: { name: 'Grand Island', c: '#5C2D91', rules: {
+    palm: 'Only the official palm tree design. No other palm trees.',
+    angle: 'No angling, flipping, rotating, squishing or stretching.',
+    color: 'Don\'t recolor a logo. Use only the versions the district provides.',
+    size: 'Logos are at least 1.5 inches wide.',
+    proof: 'Always request a proof when ordering branded items.' }, ok: ['The GI comes in purple and gold, all gold, purple outline and black.', 'Revue Italic is for activities and clubs.'] }
 };
 
 // Shifts: which schools land on the desk in each quarter. Q4 is everybody, with no binder.
 var SHIFTS = [
   { time: 150, schools: ['benson', 'crete', 'adams', 'hem'] },
   { time: 150, schools: ['westside', 'pius', 'np', 'sb', 'norf'] },
-  { time: 140, schools: ['col', 'arch', 'berg', 'bryan', 'burke', 'bv', 'fair'] },
+  { time: 140, schools: ['col', 'arch', 'berg', 'bryan', 'burke', 'bv', 'fair', 'gi'] },
   { time: 130, schools: null }
 ];
 
@@ -211,6 +217,15 @@ var CASES = [
   { s: 'bv', k: 'banner', img: 'bv_bad_mascot', bg: '#fff', line: 'Bison Pride', from: 'Student council', r: 'art', why: 'That bison doesn\'t go here.' },
   { s: 'bv', k: 'order', img: 'bv_black', item: 'Event wristbands', rows: [['Logo', 'One-color black'], ['Height', '1/2 inch'], ['Background', 'White']], from: 'Event staff', r: 'size', why: 'Black is fine, but the logo has to be at least an inch tall.' },
   // Fairbury
+  { s: 'gi', k: 'sign', img: 'gi_isl', bg: '#fff', line: 'Wear purple, be gold', from: 'Booster club', r: 0, why: 'The official two-palm logo, and even the slogan is an approved hashtag.' },
+  { s: 'gi', k: 'jersey', img: 'gi_gold', fill: '#5C2D91', trim: '#B8B078', num: '22', from: 'Team manager', r: 0, why: 'It looks recolored, but the all-gold GI is a version the district provides.' },
+  { s: 'gi', k: 'order', img: 'gi_main', item: 'Activity club shirts, 60', rows: [['Club name', 'Revue Italic'], ['Back text', 'Myriad Pro Bold'], ['Purple', 'PMS 267']], from: 'Spirit shop', r: 0, why: 'Revue Italic is the official font for activities and clubs.' },
+  { s: 'gi', k: 'banner', img: 'gi_badpalm', bg: '#fff', line: 'Islander Luau', from: 'Student council', r: 'palm', why: 'That\'s clip art. Grand Island has one official palm tree design, and this isn\'t it.' },
+  { s: 'gi', k: 'jersey', img: 'gi_badpalm', fill: '#fff', trim: '#5C2D91', from: 'Spirit shop', r: 'palm', why: 'Wrong palm tree. The guide bans other palms on apparel by name.' },
+  { s: 'gi', k: 'banner', img: 'gi_main', fx: 'flip', bg: '#fff', line: 'Islander Pride', from: 'Banner shop', r: 'angle', why: 'The GI is mirrored. The guide bans flipping it.' },
+  { s: 'gi', k: 'sign', img: 'gi_main', fx: 'teal', bg: '#fff', line: 'Go GI', from: 'Sign shop', r: 'color', why: 'The GI went green. Only use the colored versions the district provides.' },
+  { s: 'gi', k: 'order', img: 'gi_main', item: 'Staff pens, 400', rows: [['Logo', 'GI'], ['Width', '1 inch'], ['Purple', 'PMS 267']], from: 'Activities office', r: 'size', why: 'An inch is too small. The minimum is 1.5 inches wide.' },
+  { s: 'gi', k: 'order', img: 'gi_palm', item: 'Embroidered polos, 30', rows: [['Logo', 'Palm Tree Radial'], ['Width', '3 inches'], ['Proof', 'Skip it, we\'re in a hurry']], from: 'Coaches', r: 'proof', why: 'The palms may be too complex to stitch, so the guide says to always ask for a proof.' },
   { s: 'fair', k: 'sign', img: 'fair_full', bg: '#fff', line: 'Downtown parade route', from: 'Booster club', r: 0, why: 'Top hat, mustache, striped pants. All Jeff.' },
   { s: 'fair', k: 'banner', img: 'fair_full', bg: '#111921', line: 'Friday Night', from: 'Banner shop', r: 'dark', why: '"Public Schools" vanished. Dark on dark needs the white outline.' },
   { s: 'fair', k: 'banner', img: 'fairbury', fx: 'glow', bg: '#fff', line: 'Jeff Nation', from: 'Student section', r: 'fx', why: 'Jeff doesn\'t glow. No shadows or glows.' },
@@ -237,6 +252,7 @@ var PAINTS = [
   ['Omaha Bryan', 'Forest Green', '#295135', 'Pantone 350.'],
   ['Omaha Benson', 'kelly green', '#00704A', 'Pantone 356.'],
   ['Omaha North', 'Viking Blue', '#0762AF', 'Pantone 286.'],
+  ['Grand Island', 'purple', '#5C2D91', 'Pantone 267. Nearly a twin of Omaha Central\'s Eagle Purple.'],
   ['Omaha Westview', 'orange', '#ED7422', 'For the Wolverines.'],
   ['Archangels Catholic', 'royal blue', '#1A3B7B', 'For the wisdom of God, the guide says.']
 ];
@@ -249,6 +265,7 @@ var LINEUP = [
   ['plats', 'Plattsmouth', ['lean', 'hue', 'thin']], ['sou_head', 'Omaha South', ['lean', 'hue', 'thin']],
   ['nor_head', 'Omaha North', ['lean', 'hue', 'wide']], ['nw_head', 'Omaha Northwest', ['lean', 'hue', 'thin']],
   ['bv_head', 'Omaha Buena Vista', ['lean', 'hue', 'wide']], ['mnorth', 'Millard North', ['flip', 'hue', 'thin']],
+  ['gi_main', 'Grand Island', ['flip', 'thin', 'lean']],
   ['wayne', 'Wayne', ['flip', 'hue', 'wide']], ['sb_paw', 'Scottsbluff', ['lean', 'hue', 'thin']],
   ['ben_head', 'Omaha Benson', ['flip', 'hue', 'thin']], ['bridgeport', 'Bridgeport', ['flip', 'hue', 'wide']]
 ];

@@ -147,7 +147,7 @@ var CHIPS = [
   [[['Kelly green','#238552'],['Hunter green','#355E3B'],['Light green','#69B176']],'Bergan Catholic',['Omaha Bryan','Lincoln Pius X','Millard West'],'Three greens, plus gold and gray.'],
   [[['Pantone 485 C','#BF1100']],'Hemingford',['Columbus','Lexington','Omaha Central'],'Hemingford Red, to be exact. The guide says it is always the main logo color.'],
   [[['Forest Green','#295135'],['Gold','#C5B683']],'Omaha Bryan',['Omaha Burke','Omaha Benson','Lincoln Pius X'],'Bryan\'s guide lists them as Pantone 350 C and 4525 C.'],
-  [[['Eagle Purple','#5C2F92'],['Yellow','#F8E16C']],'Omaha Central',['Grand Island','Nebraska City','Holdrege'],'Eagle Purple is Pantone 2597 C.'],
+  [[['Eagle Purple','#5C2F92'],['Yellow','#F8E16C']],'Omaha Central',['Bellevue West','Nebraska City','Holdrege'],'Eagle Purple is Pantone 2597 C.'],
   [[['Blue','#0762AF'],['Yellow','#FECF07']],'Omaha North',['Omaha Westview','Norris','Plattsmouth'],'Officially Viking Blue and Viking Yellow.'],
   [[['Navy','#06315E'],['Red','#D3202B'],['Gold','#F0BD2C']],'Omaha Northwest',['Norris','Adams Central','Omaha North'],'All three are in that husky.'],
   [[['Orange','#ED7422'],['Blue','#0074C8']],'Omaha Westview',['Lexington','Omaha Gross Catholic','Gordon-Rushville'],'Orange and blue, for the Wolverines.'],

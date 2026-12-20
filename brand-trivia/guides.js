@@ -7,6 +7,7 @@ var GUIDES = [
   ['Columbus', 'https://files.smartsites.parentsquare.com/12740/current_-_cps_-_brand_identity_-_updated_2024_branding_information.pdf', 'Home of the font Bean Sprout DNA.'],
   ['Crete', 'https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/4360/Cps/78eded3d-0f78-4271-81d5-4ea8691e7ac3/CPS_BrandGuide_MASTER.pdf?disposition=inline', 'The longest one, at 55 pages.'],
   ['Fairbury', 'https://unanimous.lingoapp.com/k/Fairbury-Public-Schools-Brand-Guide-Public-dGpzyD', '"Jeff Skin Tone" is an official color.'],
+  ['Grand Island', 'https://resources.finalsite.net/images/v1754322597/gipsorg/q0bbmbk6rhwmhbzt6coi/GIPSBrandStandards24x36_250617.pdf', 'One official palm tree. No other palms.'],
   ['Hemingford', 'https://hemingfordschools.socs.net/vimages/shared/vnews/stories/666231ddf0e5b/Brand%20Guide%2023.pdf', 'Everything faces left.'],
   ['Kearney', 'https://resources.finalsite.net/images/v1792672621/kearneypublicschoolsorg/fu9zywnhlmrkntwimfrp/KPSBRANDGUIDELINES.pdf', 'Bearcat Blue, Bearcat Gold and Folio.'],
   ['Norfolk', 'https://www.norfolkpublicschools.org/assets/site/district/documents/Communications/norfolk-public-schools-marketing-and-branding-guidelines-updated-duplicate.pdf', 'The maroon is Texas A&M\'s.'],
@@ -28,7 +29,6 @@ var GUIDES = [
 var LPS = 'https://www.lps.org/o/communications/page/branding-guidelines', PLV = 'https://www.plcschools.org/our-district/brand';
 GUIDES = GUIDES.concat(['Lincoln East', 'Lincoln High', 'Lincoln North Star', 'Lincoln Northeast', 'Lincoln Northwest', 'Lincoln Southeast', 'Lincoln Southwest', 'Lincoln Standing Bear'].map(function (s) { return [s, LPS, 'District guide. It covers the LPS logo, not school mascots.']; }));
 var LOCKED = [
-  ['Grand Island', 'https://www.gips.org/about-us/media', 'The site lists a guide, but it wouldn\'t open for us.']
 ].concat(['Papillion-La Vista', 'Papillion-La Vista South'].map(function (s) { return [s, PLV, 'Covered by the district guide. We saw only excerpts.']; }),
   [['Gretna', '', 'A design firm made a brand book. We never found it posted.'], ['Gretna East', 'https://dlrgroup.com/work/gretna-east-high-school-rebrand', 'A design firm made a brand book. We found only its case study.'], ['Hastings St. Cecilia', '', 'The site mentions a style guide but doesn\'t link to it.']]);
 var PARTIAL = [

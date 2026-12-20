@@ -36,9 +36,8 @@
     <p id="sum" style="margin:0"></p>
   </section>
   <section class="block"><h2>Found and read</h2><p>Every rule in the game comes from one of these. Each link goes to the school or district's own guide.</p><ul class="g" id="a"></ul></section>
-  <section class="block"><h2>Exists, but we couldn't read it</h2><p>If you have a copy of one of these, the inspector would love to see it.</p><ul class="g" id="b"></ul></section>
   <section class="block"><h2>Logo pages only</h2><p>These schools post logos or colors, but not a full set of rules.</p><ul class="g" id="c"></ul></section>
-  <section class="block"><h2>No guide found</h2><p>This doesn't mean there isn't one. Some school websites blocked our search or only loaded in part, and plenty of guides never get posted. Checked in December 2026 against the NSAA's list of schools.</p><ul class="none" id="d"></ul></section>
+  <section class="block"><h2>Unavailable</h2><p>We couldn't get a guide for these schools. The first few seem to have one, but we couldn't open it or find it posted.</p><ul class="g" id="b"></ul><p style="margin:26px 0 14px">For the rest, we found no sign of a guide. That doesn't mean there isn't one. Some school websites blocked our search or only loaded in part, and plenty of guides never get posted. Checked in December 2026 against the NSAA's list of schools.</p><ul class="none" id="d"></ul></section>
 </main>
 <script src="schools.js"></script>
 <script src="guides.js"></script>
@@ -52,14 +51,14 @@
       n.textContent = g[0]; if (g[1]) n.href = g[1]; s.textContent = g[2]; li.appendChild(n); li.appendChild(s); $(id).appendChild(li);
     });
   }
-  fill('a', GUIDES, 'has a guide, and we read it'); fill('b', LOCKED, 'has a guide, but we couldn\'t read it'); fill('c', PARTIAL, 'posts logos or colors, but no full guide');
-  where['Gretna'][0] = where['Gretna East'][0] = 'had a brand book made, but we didn\'t find it posted'; where['Hastings St. Cecilia'][0] = 'mentions a style guide, but doesn\'t link to it';
+  fill('a', GUIDES, 'has a guide, and we read it'); fill('b', LOCKED, 'unavailable. It has a guide, but we couldn\'t read it'); fill('c', PARTIAL, 'posts logos or colors, but no full guide');
+  where['Gretna'][0] = where['Gretna East'][0] = 'unavailable. It had a brand book made, but we didn\'t find it posted'; where['Hastings St. Cecilia'][0] = 'unavailable. It mentions a style guide, but doesn\'t link to it';
   var none = SCHOOLS.map(function (s) { return s[0]; }).filter(function (s) { return !where[s]; });
   none.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; $('d').appendChild(li); });
-  $('sum').textContent = SCHOOLS.length + ' schools: ' + GUIDES.length + ' with guides we read, ' + LOCKED.length + ' with guides we couldn\'t, ' + PARTIAL.length + ' with logo pages and ' + none.length + ' with nothing found.';
+  $('sum').textContent = SCHOOLS.length + ' schools: ' + GUIDES.length + ' with guides we read, ' + PARTIAL.length + ' with logo pages only and ' + (LOCKED.length + none.length) + ' unavailable.';
   $('find').oninput = function () {
     var q = this.value.trim().toLowerCase(), hit = q ? SCHOOLS.filter(function (s) { return s[0].toLowerCase().indexOf(q) > -1; }) : [];
-    $('say').textContent = !q ? '' : !hit.length ? 'No NSAA school by that name.' : hit.slice(0, 4).map(function (s) { return s[0] + ': ' + (where[s[0]] ? where[s[0]][0] : 'no guide found') + '.'; }).join(' ') + (hit.length > 4 ? ' And ' + (hit.length - 4) + ' more.' : '');
+    $('say').textContent = !q ? '' : !hit.length ? 'No NSAA school by that name.' : hit.slice(0, 4).map(function (s) { return s[0] + ': ' + (where[s[0]] ? where[s[0]][0] : 'unavailable') + '.'; }).join(' ') + (hit.length > 4 ? ' And ' + (hit.length - 4) + ' more.' : '');
   };
   window.MISSING = Object.keys(where).filter(function (w) { return !SCHOOLS.some(function (s) { return s[0] === w; }); });
 })();
