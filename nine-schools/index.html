@@ -157,7 +157,7 @@ summary { cursor: pointer; font-weight: 700; } summary + p { margin-top: 12px; }
   <details>
     <summary>How it works</summary>
     <p>Pick a square and name a Nebraska high school that fits both its row and its column. Each school can be used once, and every guess counts, right or wrong. Easy sticks to big sports, recent decades, mascots and colors. Medium mixes in everything. Hard leans on smaller sports, runners-up and older titles, and gives you no misses to spare. Each level gets a new daily grid at midnight, and the New grid button makes as many more as you want.</p>
-    <p>Your score adds up the percentage for each square, and lower is better. An empty square costs 100. The percentages are estimates, not other players' picks: bigger schools with more state titles count as more obvious answers. The fewer stars, the more obvious the pick.</p>
+    <p>Each right answer earns 5 to 100 points, and the high score wins. Rare picks earn the most, obvious ones the least, and empty squares score 0. Rarity is an estimate, not other players' picks: bigger schools with more state titles count as more obvious.</p>
     <p>Only current schools are in the list. If an old or combined team won, every current school that was part of it gets credit. Enrollment is the figure the NSAA lists. Results that NSAA pages disagree on are left out.</p>
   </details>
 </div>
@@ -177,7 +177,7 @@ const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate
 const dayNo = Math.max(0, Math.round((utc(today) - utc(start)) / 864e5));
 const NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 let mode = 'medium', puzzle, rows, cols, squares, st, random;
-const KEY = 'nine-schools-2', pct = n => (n < .05 ? '<0.1' : n < 10 ? n.toFixed(1) : Math.round(n)) + '%';
+const KEY = 'nine-schools-2';
 
 // Each square: every school that fits, with its share of the square's total weight.
 const makeSquares = () => Array.from({ length: 9 }, (_, i) => {
@@ -214,9 +214,16 @@ function randomGrid(m) {
 const store = () => KEY + (mode === 'medium' ? '' : '-' + mode) + (random ? '-random' : '');
 const save = () => { try { localStorage.setItem(store(), JSON.stringify(st)); } catch {} };
 
-// Rarity levels: [stars, name, percentage has to be below this]
-const TIERS = [[5, 'Ultra rare', .5], [4, 'Rare', 2], [3, 'Uncommon', 6], [2, 'Common', 15], [1, 'Obvious', Infinity]];
+// Rarity levels: [stars, name, share has to be below this, fewest points, most points]. Share is a school's percentage of the square.
+const TIERS = [[5, 'Ultra rare', .5, 80, 100], [4, 'Rare', 2, 60, 79], [3, 'Uncommon', 6, 40, 59], [2, 'Common', 15, 20, 39], [1, 'Obvious', Infinity, 5, 19]];
 const tier = n => TIERS.find(t => n < t[2]);
+// Points climb as the share shrinks. Within a level they slide between its fewest and most.
+function points(n) {
+  const i = TIERS.findIndex(t => n < t[2]), [, , top, min, max] = TIERS[i], hi = Math.min(top, 50), lo = i ? TIERS[i - 1][2] : .05;
+  const f = Math.log(hi / n) / Math.log(hi / lo);
+  return Math.round(min + (max - min) * Math.max(0, Math.min(1, f)));
+}
+const pts = n => points(n) + ' points';
 function tag(n, t = tier(n)) {
   const e = el('span', 'tag r' + t[0]), st = el('em', '', '★'.repeat(t[0]));
   st.append(el('s', '', '★'.repeat(5 - t[0]))); st.setAttribute('aria-hidden', 'true'); e.append(st, t[1]); return e;
@@ -226,14 +233,14 @@ let sel = null, fresh = null, opts = [], at = 0;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const dark = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b < .18; };
 const paint = (e, s) => { e.style.cssText = `--c1:${schools[s][2]};--c2:${schools[s][3]};--t1:${dark(schools[s][2]) ? '#fff' : '#14171c'}`; return e; };
-const total = () => squares.reduce((t, q, i) => t + (st.picks[i] == null ? 100 : q.share.get(st.picks[i])), 0);
+const total = () => squares.reduce((t, q, i) => t + (st.picks[i] == null ? 0 : points(q.share.get(st.picks[i]))), 0);
 function say(title, text, bad) {
   $('say').className = 'call' + (bad ? ' bad' : ''); $('say').replaceChildren(el('h2', '', title), el('p', '', text));
 }
 function praise(i) {
   const q = squares[i], s = st.picks[i], n = q.share.get(s), all = [...q.share.keys()], place = all.length - all.indexOf(s);
   const top = el('div', 'top'), left = el('div'), m = el('div', 'meter'), dot = el('i'), ends = el('div', 'ends');
-  left.append(el('h2', '', schools[s][0]), el('p', '', `${place === 1 ? 'The rarest' : `No. ${place} rarest`} of ${all.length} answers, ${pct(n).slice(0, -1)} points`));
+  left.append(el('h2', '', schools[s][0]), el('p', '', `${place === 1 ? 'The rarest' : `No. ${place} rarest`} of ${all.length} answers, +${pts(n)}`));
   top.append(left, tag(n)); dot.style.left = 100 * (1 - (place - 1) / Math.max(1, all.length - 1)) + '%'; m.append(dot);
   ends.append(el('span', '', 'Most obvious'), el('span', '', 'Rarest'));
   $('say').className = 'call team'; paint($('say'), s); $('say').replaceChildren(top, m, ends);
@@ -246,20 +253,20 @@ function draw() {
     if (p != null) {
       const s = schools[p]; b.classList.add('hit');
       paint(b, p);
-      b.append(el('b', s[0].length > 17 ? 'long' : '', s[0]), tag(q.share.get(p)), el('small', '', pct(q.share.get(p))));
+      b.append(el('b', s[0].length > 17 ? 'long' : '', s[0]), tag(q.share.get(p)), el('small', '', '+' + points(q.share.get(p))));
       if (i === fresh) b.classList.add('new');
-    } else if (st.over) b.classList.add('empty'), b.append(el('span', '', 'Empty'), el('span', '', '+100'));
+    } else if (st.over) b.classList.add('empty'), b.append(el('span', '', 'Empty'), el('span', '', '0'));
     else { b.classList.add('open'); b.append(el('i', '', '+')); if (i === fresh) b.classList.add('miss'); }
     if (i === sel && st.over) b.classList.add('sel');
-    b.setAttribute('aria-label', `${q.r[0]} and ${q.c[0]}: ${p != null ? `${schools[p][0]}, ${tier(q.share.get(p))[1]}, ${pct(q.share.get(p))}` : 'empty'}`);
+    b.setAttribute('aria-label', `${q.r[0]} and ${q.c[0]}: ${p != null ? `${schools[p][0]}, ${tier(q.share.get(p))[1]}, ${pts(q.share.get(p))}` : 'empty'}`);
     b.onclick = () => st.over || p != null ? detail(i) : ask(i);
     g.append(b);
   });
   const n = st.picks.filter(p => p != null).length;
-  $('left').textContent = st.left; $('left').classList.toggle('low', st.left < 3); $('score').textContent = Math.round(total()); fresh = null;
+  $('left').textContent = st.left; $('left').classList.toggle('low', st.left < 3); $('score').textContent = total(); fresh = null;
   $('quit').hidden = st.over;
   $('results').hidden = !st.over; if (st.over) { $('ans').hidden = true; results(); } $('done').hidden = !st.over;
-  $('final').textContent = `Final score: ${Math.round(total())}`; $('tally').textContent = `${n} of 9 squares filled`;
+  $('final').textContent = `Final score: ${total()}`; $('tally').textContent = `${n} of 9 squares filled`;
 }
 
 function ask(i) {
@@ -300,7 +307,7 @@ function guess(s) {
 function strip(node, s, n, label) {
   const e = paint(el(node, 'strip'), s), name = el('div'), t = tag(n);
   if (label) name.append(el('small', '', label));
-  name.append(el('b', '', schools[s][0])); t.append(el('small', '', pct(n))); e.append(name, t); return e;
+  name.append(el('b', '', schools[s][0])); t.append(el('small', '', pts(n))); e.append(name, t); return e;
 }
 const answers = (i, who) => {
   const q = squares[i], ol = el('ol');
@@ -342,10 +349,10 @@ $('box').onkeydown = e => {
 };
 $('close').onclick = () => $('ask').close();
 $('ask').onclick = e => { if (e.target === $('ask')) $('ask').close(); };
-$('quit').onclick = () => { if (confirm('End this grid? Empty squares cost 100 each.')) { st.over = true; save(); say('Grid over', 'Your score and every answer are below.'); draw(); } };
+$('quit').onclick = () => { if (confirm('End this grid? Empty squares score 0.')) { st.over = true; save(); say('Grid over', 'Your score and every answer are below.'); draw(); } };
 $('share').onclick = async () => {
   const m = st.picks.map((p, i) => p == null ? '⬜' : ['⬛', '🟫', '🟦', '🟪', '🟨'][tier(squares[i].share.get(p))[0] - 1]);
-  const text = `Nine Schools ${NAMES[mode]} ${random ? 'random grid' : '#' + (dayNo + 1)}\nScore ${Math.round(total())}\n${[0, 3, 6].map(i => m.slice(i, i + 3).join('')).join('\n')}${random ? '\n' + location.href : ''}`;
+  const text = `Nine Schools ${NAMES[mode]} ${random ? 'random grid' : '#' + (dayNo + 1)}\nScore ${total()}\n${[0, 3, 6].map(i => m.slice(i, i + 3).join('')).join('\n')}${random ? '\n' + location.href : ''}`;
   try { await navigator.clipboard.writeText(text); $('share').textContent = 'Copied'; } catch { prompt('Copy your result:', text); }
 };
 // A random grid lives in the address (#g=...&m=easy), so it survives a reload and can be sent to someone.
@@ -363,7 +370,7 @@ function load() {
   if (!st.picks.includes(null)) st.over = true;   // rounds filled before this ended them
   sel = fresh = null; if ($('ask').open) $('ask').close(); $('ans').hidden = true; $('share').textContent = 'Copy result'; $('today').hidden = !random;
   $('date').textContent = random ? 'Random grid' : `#${dayNo + 1}, ` + now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  st.over ? say('Grid over', 'Your score and every answer are below.') : say('Go for rare', 'Lower scores win. Schools few people would think of add the fewest points.');
+  st.over ? say('Grid over', 'Your score and every answer are below.') : say('Go for rare', 'High score wins. The fewer people who would think of a school, the more points it earns.');
   draw();
 }
 $('fresh').onclick = () => { location.hash = 'g=' + randomGrid(modes[mode]).join('-') + (mode === 'medium' ? '' : '&m=' + mode); scrollTo({ top: 0 }); };
@@ -375,7 +382,7 @@ for (const m in NAMES) {
   b.onclick = () => { mode = m; remember(); goDaily(); }; $('modes').append(b);
 }
 onhashchange = onpopstate = load;
-TIERS.forEach((t, k) => { const e = tag(0, t); e.append(el('small', '', k === 4 ? '15% and up' : `under ${t[2]}%`)); $('key').append(e); });
+TIERS.forEach((t, k) => { const e = tag(0, t); e.append(el('small', '', `${t[3]} to ${t[4]}`)); $('key').append(e); });
 // Countdown to local midnight. When it runs out, offer the new grid instead of wiping a game in progress.
 const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
 function tick() {
