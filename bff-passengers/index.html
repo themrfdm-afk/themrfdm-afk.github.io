@@ -76,6 +76,7 @@ position:relative;box-sizing:border-box;background:var(--bg);color:var(--ink);fo
 .nx td i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
 .nx .note{font-size:12.5px;color:#000;margin-top:30px;max-width:none;background:#ededed;border-top:3px solid var(--accent);padding:12px 14px}
 .nx .note b{font-weight:600}
+.nx .hl{border-left:3px solid var(--accent);background:#f6f6f6;padding:8px 12px;margin:10px 0;font-size:14px;color:var(--ink)}
 .nx .keyn{font-size:12.5px;color:var(--ink2);margin:8px 0 0}
 .nx .mapbox{max-width:640px;margin:6px 0 14px}
 .nx .mapl{font:500 12.5px 'Work Sans',sans-serif;fill:var(--ink)}
@@ -130,6 +131,7 @@ position:relative;box-sizing:border-box;background:var(--bg);color:var(--ink);fo
 
 <h3>Change since COVID</h3>
 <p id="nx-chgsub"></p>
+<p class="hl" id="nx-chghead"></p>
 <div class="row"><div class="seg" role="group" aria-label="Comparison year"><button id="nx-b19" aria-pressed="true">vs. 2019</button><button id="nx-b20" aria-pressed="false">vs. 2020</button></div></div>
 <div class="wrap" id="nx-chg"><svg id="nx-chgsvg" role="img"></svg></div>
 
@@ -479,19 +481,26 @@ function drawChg(){
     let s=0;for(let i=i0;i<=i1;i++){const z=SER[a][k][i];if(z!=null)s+=z}return s};
   const rows=AIR.map(([a,n,c])=>{const b=agg(a,b0,b1),v=agg(a,l0,l1);let d=null;
     if(b!=null&&v!=null)d=m.kind==="ratio"?v-b:(b>0?100*(v/b-1):null);return {a,n,c,b,v,d}}).sort((p,q)=>(q.d??-1e9)-(p.d??-1e9));
-  const ds=rows.map(r=>r.d).filter(z=>z!=null),lo=Math.min(0,...ds),hi=Math.max(0,...ds),rng=(hi-lo)||1;
-  const L=narrow?44:150,R=narrow?84:250,rh=28,T=2,H=T+rows.length*rh+2,bw=W-L-R,x0=L+bw*(-lo)/rng;
+  let comb=null;if(m.kind==="sum"){let b=0,v=0;["BFF","GRI","EAR","LBF"].forEach(a=>{b+=agg(a,b0,b1);v+=agg(a,l0,l1)});comb={a:"REG",n:"Four regionals combined",c:"--ink",b,v,d:b>0?100*(v/b-1):null,combined:true}}
+  const all=comb?rows.concat([comb]):rows;
+  const ds=all.map(r=>r.d).filter(z=>z!=null),lo=Math.min(0,...ds),hi=Math.max(0,...ds),rng=(hi-lo)||1;
+  const L=narrow?44:150,R=narrow?84:250,rh=28,T=2,H=T+all.length*rh+2+(comb?10:0),bw=W-L-R,x0=L+bw*(-lo)/rng;
   chgSvg.setAttribute("viewBox","0 0 "+W+" "+H);chgSvg.setAttribute("height",H);chgSvg.innerHTML="";
   chgSvg.setAttribute("aria-label","Change in "+m.label.toLowerCase()+", 12 months ending "+lab(l1)+" compared with "+base);
   const sg=z=>(z>=0?"+":"\u2212")+Math.abs(z).toFixed(1);
-  rows.forEach((r,j)=>{const y=T+j*rh;
-    const t1=mk("text",{x:L-8,y:y+rh/2+4,"text-anchor":"end"},chgSvg);t1.style.fill=css("--ink");t1.style.fontSize="12px";t1.textContent=narrow?r.a:r.a+" "+r.n;
+  all.forEach((r,j)=>{const y=T+j*rh+(r.combined?10:0);
+    const t1=mk("text",{x:L-8,y:y+rh/2+4,"text-anchor":"end"},chgSvg);t1.style.fill=css("--ink");t1.style.fontSize="12px";t1.textContent=r.combined?(narrow?"REG":r.n):(narrow?r.a:r.a+" "+r.n);if(r.combined)t1.style.fontWeight="600";
     if(r.d==null){const t0=mk("text",{x:x0+8,y:y+rh/2+4},chgSvg);t0.style.fontSize="12px";t0.textContent="n/a";return}
     const w=Math.max(1.5,bw*Math.abs(r.d)/rng),bx=r.d>=0?x0:x0-w;
-    const rc=mk("rect",{x:bx,y:y+4,width:w,height:rh-8,fill:css(r.c),rx:2},chgSvg);mk("title",{},rc).textContent=r.a+": "+fv(r.b,k,false)+" in "+base+", "+fv(r.v,k,false)+" in the 12 months ending "+lab(l1);
+    const rc=mk("rect",{x:bx,y:y+4,width:w,height:rh-8,fill:css(r.c),rx:2,opacity:r.d<0?0.5:1},chgSvg);mk("title",{},rc).textContent=r.a+": "+fv(r.b,k,false)+" in "+base+", "+fv(r.v,k,false)+" in the 12 months ending "+lab(l1);
     const tx=r.d>=0?x0+w+8:x0+8,t2=mk("text",{x:tx,y:y+rh/2+4},chgSvg);t2.style.fontSize="12px";
     const s1=document.createElementNS(NS,"tspan");s1.style.fill=css("--ink");s1.style.fontWeight="600";s1.textContent=m.kind==="ratio"?sg(r.d)+" pts":sg(r.d)+"%";t2.appendChild(s1);
-    if(!narrow){const s2=document.createElementNS(NS,"tspan");s2.style.fill=css("--muted");s2.textContent="  \u00B7  "+fv(r.b,k,false)+" \u2192 "+fv(r.v,k,false);t2.appendChild(s2)}});
+    if(!narrow){const s2=document.createElementNS(NS,"tspan");s2.style.fill=css("--muted");s2.textContent="  \u00B7  "+fv(r.b,k,false)+" \u2192 "+fv(r.v,k,false);t2.appendChild(s2)}
+    if(!narrow&&r===rows[0]&&r.d>0){const s3=document.createElementNS(NS,"tspan");s3.style.fill=css("--accent");s3.style.fontWeight="600";s3.textContent="   Biggest gain";t2.appendChild(s3)}});
+  if(comb)mk("line",{x1:0,x2:W,y1:T+rows.length*rh+5,y2:T+rows.length*rh+5,stroke:css("--axis"),"stroke-dasharray":"3 3"},chgSvg);
+  const best=rows.find(r=>r.d!=null),worst=[...rows].reverse().find(r=>r.d!=null),u=r=>m.kind==="ratio"?sg(r.d)+" pts":sg(r.d)+"%";
+  let hd="Compared with "+base+": ";if(best&&best.d>0)hd+="Biggest gain, "+best.n+" ("+u(best)+"). ";if(worst&&worst!==best&&worst.d<0)hd+="Biggest drop, "+worst.n+" ("+u(worst)+"). ";if(comb&&comb.d!=null)hd+="The four main regional airports combined: "+u(comb)+".";
+  $("nx-chghead").textContent=hd;
   mk("line",{x1:x0,x2:x0,y1:0,y2:H,stroke:css("--ink"),"stroke-width":1},chgSvg);
   $("nx-chgsub").textContent=(m.kind==="ratio"?"Change in load factor, in percentage points":"Change in "+m.label.toLowerCase()+" (total)")+", comparing the 12 months ending "+lab(l1)+" with calendar year "+base+(base===2020?", the first year of COVID-19":", the last full year before COVID-19")+". This chart does not follow the date range above.";
   $("nx-b19").setAttribute("aria-pressed",base===2019);$("nx-b20").setAttribute("aria-pressed",base===2020);
