@@ -42,9 +42,11 @@
   };
 
   /* ---------- game flow ---------- */
-  function start() { G = { q: 0, score: 0, fouls: 0, used: {}, paints: shuffle(PAINTS), log: [], stats: { calls: 0, right: 0, cites: 0, paint: 0, line: 0 } }; preQuarter(); }
+  // Every game deals the schools into new quarters. A quarter keeps its size; the 4th is always everyone.
+  function shuffleSchools() { var all = shuffle(Object.keys(BINDER)); return SHIFTS.map(function (s) { return s.schools && all.splice(0, s.schools.length); }); }
+  function start() { G = { schools: shuffleSchools(), q: 0, score: 0, fouls: 0, used: {}, paints: shuffle(PAINTS), log: [], stats: { calls: 0, right: 0, cites: 0, paint: 0, line: 0 } }; preQuarter(); }
   function deal() {
-    var sc = SHIFTS[G.q].schools, per = {}, yes = Math.random() < .5 ? 2 : 3, want = [yes, PER - yes], out = [];
+    var sc = G.schools[G.q], per = {}, yes = Math.random() < .5 ? 2 : 3, want = [yes, PER - yes], out = [];
     function take(list) { shuffle(list).forEach(function (c) { var bad = c.r ? 1 : 0; if (want[bad] > 0 && (per[c.s] || 0) < 2 && out.indexOf(c) < 0) { want[bad]--; per[c.s] = (per[c.s] || 0) + 1; out.push(c); } }); }
     var pool = CASES.filter(function (c) { return !sc || sc.indexOf(c.s) > -1; });
     take(pool.filter(function (c) { return !G.used[CASES.indexOf(c)]; })); take(pool);
@@ -52,12 +54,12 @@
     return shuffle(out);
   }
   function preQuarter() {
-    var s = SHIFTS[G.q]; G.run = false; G.time = s.time; G.at = 0; G.save = { score: G.score, fouls: G.fouls, log: G.log.slice(), stats: Object.assign({}, G.stats) }; board();
-    main.innerHTML = '<div class="card"><h2>' + ordinal(G.q) + ' quarter</h2>' + (s.schools ?
-      '<p>Six submissions from these schools. ' + (hard ? 'No binder, so you\'ll see a school\'s rules only after you stamp.' : 'The binder has their rules, so use it. Or don\'t, if you already know.') + '</p><ul class="roll">' + s.schools.map(function (k) { return '<li style="--c:' + BINDER[k].c + '">' + BINDER[k].name + '</li>'; }).join('') + '</ul>' :
+    var s = SHIFTS[G.q], sc = G.schools[G.q]; G.run = false; G.time = s.time; G.at = 0; G.save = { score: G.score, fouls: G.fouls, log: G.log.slice(), stats: Object.assign({}, G.stats) }; board();
+    main.innerHTML = '<div class="card"><h2>' + ordinal(G.q) + ' quarter</h2>' + (sc ?
+      '<p>Six submissions from these schools. ' + (hard ? 'No binder, so you\'ll see a school\'s rules only after you stamp.' : 'The binder has their rules, so use it. Or don\'t, if you already know.') + '</p><ul class="roll">' + sc.map(function (k) { return '<li style="--c:' + BINDER[k].c + '">' + BINDER[k].name + '</li>'; }).join('') + '</ul>' :
       (hard ? '<p>Every school is in play. Still no binder.</p>' : '<p>Every school is in play, and somebody borrowed the binder.</p><p>You\'ll see a school\'s rules only after you stamp. Trust yourself.</p>')) +
       '<div class="row"><button class="btn" id="go">Start the clock</button></div></div>';
-    $('go').onclick = function () { G.deck = deal(); G.deck.forEach(function (c) { if (c.img) new Image().src = 'img/' + c.img + '.webp'; }); G.tab = s.schools ? s.schools[0] : null; nextCase(); };
+    $('go').onclick = function () { G.deck = deal(); G.deck.forEach(function (c) { if (c.img) new Image().src = 'img/' + c.img + '.webp'; }); G.tab = sc ? sc[0] : null; nextCase(); };
     $('go').focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
   function nextCase() {
@@ -69,7 +71,7 @@
     binder(); board(); window.scrollTo(0, 0);
   }
   function binder(mode, pick) {
-    var b = $('binder'), sc = SHIFTS[G.q].schools, c = G.c, k = mode ? c.s : G.tab, h = '<button class="closeb" id="cb">Close</button>';
+    var b = $('binder'), sc = G.schools[G.q], c = G.c, k = mode ? c.s : G.tab, h = '<button class="closeb" id="cb">Close</button>';
     if ((hard || !sc) && !mode) { b.innerHTML = h + '<div class="shut"><p>Borrowed the binder. Back Monday.<br>You know this stuff anyway!</p></div>'; }
     else {
       var B = BINDER[k];
