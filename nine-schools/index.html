@@ -71,6 +71,7 @@ h1 { font-size: clamp(30px, 8.4vw, 50px); }
 
 .call { margin-top: 16px; background: var(--sheet); min-height: 108px; padding: 14px 16px; border-left: 12px solid var(--k, var(--green)); }
 .call h2 { font-size: clamp(21px, 5vw, 30px); }
+.call.team { border-left: 0; padding-left: 28px; } .call.team .ends { color: inherit; } .call.team .meter { box-shadow: 0 0 0 1.5px #fff; }
 .call.bad { --k: var(--no); } .call.bad h2 { color: var(--no); }
 .call .tag { margin: 0; font-size: 16px; padding: 6px 12px; }
 .call .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -102,16 +103,30 @@ dialog::backdrop { background: rgb(20 23 28 / .6); }
 
 .done { background: var(--green); color: #fff; padding: 18px 20px; margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
 .done h2 { font-size: 28px; }
+.results { margin-top: 22px; }
+.results > h2 { font-size: 26px; } .results > p { margin: 4px 0 12px; }
+.results details { background: var(--sheet); margin-top: 6px; scroll-margin-top: 10px; }
+.results summary { padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; align-items: center; list-style: none; }
+.results summary::-webkit-details-marker { display: none; }
+.results summary:hover { background: #f3f5f4; }
+.results summary .tag.none { --k: #fff; --kt: var(--no); margin: 0; font-size: 13px; padding: 8px 10px; box-shadow: 0 0 0 1.5px var(--no); }
+.results summary u { grid-column: 1 / -1; font-weight: 500; font-size: 14px; text-underline-offset: 3px; }
+.results summary .strip { grid-column: 1 / -1; }
+.results .ans { margin: 0; padding: 0 14px 14px; } .results .ans ol { margin-top: 2px; }
 .ans { background: var(--sheet); padding: 20px; margin-top: 12px; }
 .ans h2 { font-size: 20px; line-height: 1.2; }
 .ans p { margin-top: 6px; color: var(--soft); font-size: 15px; }
 .ans ol { list-style: none; margin: 14px 0 0; padding: 0; }
-.ans li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 9px 0; border-top: 1px solid var(--line); }
-.ans li small { grid-column: 1 / -1; color: var(--soft); font-size: 13.5px; }
-.ans li.you b::after { content: ' (your pick)'; font-weight: 400; }
+.strip, .call.team { background: linear-gradient(90deg, var(--c1) 5px, var(--c2) 5px 12px, var(--c1) 12px); color: var(--t1); }
+.strip { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 9px 10px 9px 22px; }
+.strip b { display: block; font: 400 17px/1.15 'Alfa Slab One', serif; }
+.strip div small { display: block; font-size: 13px; font-weight: 500; line-height: 1.3; color: inherit; }
+.strip .tag { margin: 0; min-width: 92px; font-size: 13px; } .strip .tag small { font-size: 12px; font-weight: 500; color: inherit; margin-top: 1px; }
+.strip p { grid-column: 1 / -1; margin: 0; color: inherit; font-size: 13.5px; line-height: 1.4; }
+.ans li + li { margin-top: 5px; }
 .floor { background: #d9a867 repeating-linear-gradient(90deg, transparent 0 46px, rgb(110 66 20 / .28) 46px 48px); border-top: 14px solid var(--green); }
-details { max-width: 760px; margin: 0 auto; padding: 18px 14px 28px; font-size: 15px; }
-details p { background: #fff; padding: 12px 16px 0; } details p:last-child { padding-bottom: 14px; }
+.floor details { max-width: 760px; margin: 0 auto; padding: 18px 14px 28px; font-size: 15px; }
+.floor details p { background: #fff; padding: 12px 16px 0; } .floor details p:last-child { padding-bottom: 14px; }
 @media (min-width: 620px) {
   .cell { aspect-ratio: 1 / .98; padding-top: 6px; } .head.row { padding-bottom: 12%; }
   .cell .tag { font-size: 15.5px; padding: 5px 12px 6px; margin-top: 8px; } .cell small { font-size: 15px; margin-top: 5px; }
@@ -129,13 +144,14 @@ summary { cursor: pointer; font-weight: 700; } summary + p { margin-top: 12px; }
   <div class="modes" id="modes" role="group" aria-label="Difficulty"></div>
   <div class="grid" id="grid"></div>
   <div class="call" id="say" role="status"></div>
-  <div class="foot"><button class="go" id="fresh">New grid</button><button class="plain" id="today" hidden>Today's grid</button><button class="plain" id="quit">Give up</button></div>
-  <div class="key" id="key" aria-label="Rarity levels"></div>
   <section class="done" id="done" hidden>
     <div><h2 id="final"></h2><p id="tally"></p></div>
     <button class="go" id="share">Copy result</button>
   </section>
+  <div class="foot"><button class="go" id="fresh">New grid</button><button class="plain" id="today" hidden>Today's grid</button><button class="plain" id="quit">Give up</button></div>
+  <div class="key" id="key" aria-label="Rarity levels"></div>
   <section class="ans" id="ans" hidden></section>
+  <section class="results" id="results" hidden></section>
 </main>
 <div class="floor">
   <details>
@@ -161,7 +177,7 @@ const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate
 const dayNo = Math.max(0, Math.round((utc(today) - utc(start)) / 864e5));
 const NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 let mode = 'medium', puzzle, rows, cols, squares, st, random;
-const KEY = 'nine-schools-2', pct = n => (n < 10 ? n.toFixed(1) : Math.round(n)) + '%';
+const KEY = 'nine-schools-2', pct = n => (n < .05 ? '<0.1' : n < 10 ? n.toFixed(1) : Math.round(n)) + '%';
 
 // Each square: every school that fits, with its share of the square's total weight.
 const makeSquares = () => Array.from({ length: 9 }, (_, i) => {
@@ -209,6 +225,7 @@ let sel = null, fresh = null, opts = [], at = 0;
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const dark = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b < .18; };
+const paint = (e, s) => { e.style.cssText = `--c1:${schools[s][2]};--c2:${schools[s][3]};--t1:${dark(schools[s][2]) ? '#fff' : '#14171c'}`; return e; };
 const total = () => squares.reduce((t, q, i) => t + (st.picks[i] == null ? 100 : q.share.get(st.picks[i])), 0);
 function say(title, text, bad) {
   $('say').className = 'call' + (bad ? ' bad' : ''); $('say').replaceChildren(el('h2', '', title), el('p', '', text));
@@ -216,10 +233,10 @@ function say(title, text, bad) {
 function praise(i) {
   const q = squares[i], s = st.picks[i], n = q.share.get(s), all = [...q.share.keys()], place = all.length - all.indexOf(s);
   const top = el('div', 'top'), left = el('div'), m = el('div', 'meter'), dot = el('i'), ends = el('div', 'ends');
-  left.append(el('h2', '', schools[s][0]), el('p', '', `${place === 1 ? 'The rarest' : `No. ${place} rarest`} of ${all.length} answers, +${pct(n).slice(0, -1)} points`));
+  left.append(el('h2', '', schools[s][0]), el('p', '', `${place === 1 ? 'The rarest' : `No. ${place} rarest`} of ${all.length} answers, ${pct(n).slice(0, -1)} points`));
   top.append(left, tag(n)); dot.style.left = 100 * (1 - (place - 1) / Math.max(1, all.length - 1)) + '%'; m.append(dot);
   ends.append(el('span', '', 'Most obvious'), el('span', '', 'Rarest'));
-  $('say').className = 'call r' + tier(n)[0]; $('say').replaceChildren(top, m, ends);
+  $('say').className = 'call team'; paint($('say'), s); $('say').replaceChildren(top, m, ends);
 }
 function draw() {
   const g = $('grid'); g.replaceChildren(el('div'), ...cols.map(c => el('div', 'head', cats[c][0])));
@@ -228,7 +245,7 @@ function draw() {
     const p = st.picks[i], b = el('button', 'cell');
     if (p != null) {
       const s = schools[p]; b.classList.add('hit');
-      b.style.cssText = `--c1:${s[2]};--c2:${s[3]};--t1:${dark(s[2]) ? '#fff' : '#14171c'}`;
+      paint(b, p);
       b.append(el('b', s[0].length > 17 ? 'long' : '', s[0]), tag(q.share.get(p)), el('small', '', pct(q.share.get(p))));
       if (i === fresh) b.classList.add('new');
     } else if (st.over) b.classList.add('empty'), b.append(el('span', '', 'Empty'), el('span', '', '+100'));
@@ -240,7 +257,8 @@ function draw() {
   });
   const n = st.picks.filter(p => p != null).length;
   $('left').textContent = st.left; $('left').classList.toggle('low', st.left < 3); $('score').textContent = Math.round(total()); fresh = null;
-  $('quit').hidden = st.over; $('done').hidden = !st.over;
+  $('quit').hidden = st.over;
+  $('results').hidden = !st.over; if (st.over) { $('ans').hidden = true; results(); } $('done').hidden = !st.over;
   $('final').textContent = `Final score: ${Math.round(total())}`; $('tally').textContent = `${n} of 9 squares filled`;
 }
 
@@ -274,21 +292,47 @@ function guess(s) {
   fresh = sel;
   if (ok) { st.picks[sel] = s; praise(sel); }
   else { st.wrong.push(sel + ':' + s); say('No match', `${schools[s][0]} doesn't fit ${q.r[0]} + ${q.c[0]}.`, true); }
-  if (!st.left) st.over = true;
+  if (!st.left || !st.picks.includes(null)) st.over = true;
   save(); sel = null; $('ask').close(); draw();
 }
-function detail(i) {
-  const q = squares[i], a = $('ans'); sel = i; draw();
-  const who = st.over ? [...q.share] : [[st.picks[i], q.share.get(st.picks[i])]];
-  a.replaceChildren(el('h2', '', `${q.r[0]} + ${q.c[0]}`));
-  if (st.over) a.append(el('p', '', `${q.share.size} schools fit, most obvious first.`));
-  const ol = el('ol');
+// The end-of-round list: all nine squares, each opening to every answer.
+// Each school gets a strip in its own colors with a badge in its rarity color.
+function strip(node, s, n, label) {
+  const e = paint(el(node, 'strip'), s), name = el('div'), t = tag(n);
+  if (label) name.append(el('small', '', label));
+  name.append(el('b', '', schools[s][0])); t.append(el('small', '', pct(n))); e.append(name, t); return e;
+}
+const answers = (i, who) => {
+  const q = squares[i], ol = el('ol');
   for (const [s, n] of who) {
-    const li = el('li', s === st.picks[i] ? 'you' : ''); li.append(el('b', '', schools[s][0]), el('span', '', `${tier(n)[1]}, ${pct(n)}`));
-    for (const c of [q.r, q.c]) li.append(el('small', '', `${c[0]}: ${c[1][s]}`));
+    const li = strip('li', s, n, s === st.picks[i] && st.over ? 'Your pick' : '');
+    for (const c of [q.r, q.c]) li.append(el('p', '', `${c[0]}: ${c[1][s]}`));
     ol.append(li);
   }
-  a.append(ol); a.hidden = false; a.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  return ol;
+};
+function results() {
+  $('results').replaceChildren(el('h2', '', 'All the answers'), el('p', '', 'Open a square to see every school that fits, from most obvious to rarest.'), ...squares.map((q, i) => {
+    const all = [...q.share], [top, low] = [all[0], all[all.length - 1]], p = st.picks[i], d = el('details'), sum = el('summary'), more = el('u', '', `See all ${all.length} answers`);
+    sum.append(el('span', '', `${q.r[0]} + ${q.c[0]}`), p == null ? el('span', 'tag none', 'Empty') : el('i'));
+    if (p != null) sum.append(strip('div', p, q.share.get(p), 'Your pick'));
+    sum.append(strip('div', ...top, 'Most obvious'), strip('div', ...low, 'Rarest'), more);
+    d.append(sum);
+    d.ontoggle = () => {
+      more.textContent = d.open ? 'Hide answers' : `See all ${all.length} answers`;
+      if (d.open && !d.querySelector('.ans')) { const box = el('div', 'ans'); box.append(answers(i, all)); d.append(box); }
+    };
+    return d;
+  }));
+}
+function detail(i) {
+  if (st.over) {
+    const d = $('results').querySelectorAll('details')[i]; d.open = true;
+    return d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  const q = squares[i], a = $('ans'); sel = i; draw();
+  a.replaceChildren(el('h2', '', `${q.r[0]} + ${q.c[0]}`));
+  a.append(answers(i, [[st.picks[i], q.share.get(st.picks[i])]])); a.hidden = false; a.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 $('box').oninput = search;
 $('box').onkeydown = e => {
@@ -298,7 +342,7 @@ $('box').onkeydown = e => {
 };
 $('close').onclick = () => $('ask').close();
 $('ask').onclick = e => { if (e.target === $('ask')) $('ask').close(); };
-$('quit').onclick = () => { if (confirm('End this grid? Empty squares cost 100 each.')) { st.over = true; save(); say('Grid over', 'Pick any square to see every answer.'); draw(); } };
+$('quit').onclick = () => { if (confirm('End this grid? Empty squares cost 100 each.')) { st.over = true; save(); say('Grid over', 'Your score and every answer are below.'); draw(); } };
 $('share').onclick = async () => {
   const m = st.picks.map((p, i) => p == null ? '⬜' : ['⬛', '🟫', '🟦', '🟪', '🟨'][tier(squares[i].share.get(p))[0] - 1]);
   const text = `Nine Schools ${NAMES[mode]} ${random ? 'random grid' : '#' + (dayNo + 1)}\nScore ${Math.round(total())}\n${[0, 3, 6].map(i => m.slice(i, i + 3).join('')).join('\n')}${random ? '\n' + location.href : ''}`;
@@ -316,9 +360,10 @@ function load() {
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === mode);
   st = { day: random ? 'random' : dayNo, grid: puzzle.join(), picks: Array(9).fill(null), left: modes[mode].guesses, over: false, wrong: [] };
   try { const s = JSON.parse(localStorage.getItem(store())); if (s && s.day === st.day && s.grid === st.grid) st = s; } catch {}
+  if (!st.picks.includes(null)) st.over = true;   // rounds filled before this ended them
   sel = fresh = null; if ($('ask').open) $('ask').close(); $('ans').hidden = true; $('share').textContent = 'Copy result'; $('today').hidden = !random;
   $('date').textContent = random ? 'Random grid' : `#${dayNo + 1}, ` + now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  st.over ? say('Grid over', 'Pick any square to see every answer.') : say('Go for rare', 'Lower scores win. Schools few people would think of add the fewest points.');
+  st.over ? say('Grid over', 'Your score and every answer are below.') : say('Go for rare', 'Lower scores win. Schools few people would think of add the fewest points.');
   draw();
 }
 $('fresh').onclick = () => { location.hash = 'g=' + randomGrid(modes[mode]).join('-') + (mode === 'medium' ? '' : '&m=' + mode); scrollTo({ top: 0 }); };
