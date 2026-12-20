@@ -174,6 +174,8 @@ dialog h2 { font: 400 40px/1.05 var(--slab); margin-bottom: 10px; } dialog .row 
 .mixer input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 44px; background: #fff; border: 3px solid var(--ink); box-shadow: 0 3px 0 #0005; }
 .mixer input::-moz-range-thumb { width: 18px; height: 40px; background: #fff; border: 3px solid var(--ink); border-radius: 0; }
 .hint { min-height: 78px; margin-top: 22px; padding: 12px 14px; background: #efe9da; } .hint strong { display: block; font: 400 20px/1.2 var(--slab); }
+.hint.logo { display: grid; grid-template-columns: 124px 1fr; gap: 16px; align-items: center; min-height: 124px; } .hint.logo img { width: 100%; height: 100px; object-fit: contain; animation: roll .5s ease-out; }
+.code { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; padding-top: 12px; border-top: 2px dashed var(--ink); font-weight: 600; } .code output { font: 700 26px/1 'Courier Prime', monospace; }
 .mixer .row { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; } .mixer .btn { font-size: 18px; padding: 14px 20px 12px; }
 
 /* Lineup */
@@ -201,7 +203,7 @@ dialog h2 { font: 400 40px/1.05 var(--slab); margin-bottom: 10px; } dialog .row 
   .closeb { position: absolute; right: 10px; top: 12px; background: #fff; border: 0; padding: 7px 10px; font-weight: 600; font-size: 14px; }
   .ruling { flex-wrap: wrap; gap: 12px; padding: 14px; } .ruling .btn { width: 100%; } .ruling strong { font-size: 23px; } .ico { width: 46px; height: 46px; font-size: 30px; } .gripe { right: 0; top: 10px; width: 180px; font-size: 19px; }
   .sign .art { height: 150px; } .banner .art { height: 140px; } .letter { min-height: 340px; padding: 54px 24px 24px; }
-  .paint { grid-template-columns: 1fr; gap: 18px; padding: 16px 12px 30px; } .circle { width: min(160px, 46%); border-width: 7px; } .circle span { font-size: 11.5px; padding: 4px; bottom: 34%; } .mixer { padding: 18px; } .mixer label { margin-top: 12px; } .hint { margin-top: 16px; }
+  .paint { grid-template-columns: 1fr; gap: 18px; padding: 16px 12px 30px; } .circle { width: min(160px, 46%); border-width: 7px; } .circle span { font-size: 11.5px; padding: 4px; bottom: 34%; } .mixer { padding: 18px; } .mixer label { margin-top: 12px; } .mixer:has(.logo) label { display: none; } .hint { margin-top: 16px; }
   .four { grid-template-columns: 1fr 1fr; gap: 12px; } .four .art { height: 112px; } .four b { font-size: 26px; margin-top: 10px; } .four button { padding: 14px 12px 10px; }
   .memo { padding: 24px 20px; }
 }

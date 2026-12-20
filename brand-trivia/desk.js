@@ -189,9 +189,9 @@
     var N = G.solo ? G.n : 2; if (G.solo) G.at = i;
     var p = G.paints.shift() || shuffle(PAINTS)[0], t = hsb(p[2]), sg = function () { return Math.random() < .5 ? -1 : 1; }, cl = function (v) { return Math.round(Math.max(0, Math.min(100, v))); };
     var mix = [Math.round((t[0] + sg() * (8 + Math.random() * 8) + 360) % 360), cl(t[1] > 75 ? t[1] - 11 - Math.random() * 9 : t[1] + sg() * (9 + Math.random() * 8)), cl(t[2] > 75 ? t[2] - 9 - Math.random() * 8 : t[2] + sg() * (7 + Math.random() * 7))], tries = 3, best = 0, bestMix = mix.slice();
-    main.innerHTML = '<div class="paint"><div class="circle" id="ci"></div><div class="mixer"><h2>' + esc(p[0]) + ' ' + esc(p[1]) + '</h2><p>Color ' + (i + 1) + ' of ' + N + '. Mix it from memory.</p><label>Color<input type="range" id="m0" min="0" max="359"></label><label>Richness<input type="range" id="m1" min="0" max="100"></label><label>Brightness<input type="range" id="m2" min="0" max="100"></label><div class="hint" id="hi" role="status">Three tries. Your best one counts.</div><div class="row" id="pr"><button class="btn" id="tr">Try it</button></div></div></div>';
+    main.innerHTML = '<div class="paint"><div class="circle" id="ci"></div><div class="mixer"><h2>' + esc(p[0]) + ' ' + esc(p[1]) + '</h2><p>Color ' + (i + 1) + ' of ' + N + '. Mix it from memory.</p><label>Color<input type="range" id="m0" min="0" max="359"></label><label>Richness<input type="range" id="m1" min="0" max="100"></label><label>Brightness<input type="range" id="m2" min="0" max="100"></label><div class="code"><span id="cl">Your mix</span><output id="cx" for="m0 m1 m2"></output></div><div class="hint" id="hi" role="status">Three tries. Your best one counts.</div><div class="row" id="pr"><button class="btn" id="tr">Try it</button></div></div></div>';
     function draw() {
-      $('ci').style.setProperty('--mine', hex(mix));
+      $('ci').style.setProperty('--mine', hex(mix)); $('cx').textContent = hex(mix);
       $('m0').style.setProperty('--t', 'linear-gradient(90deg,' + [0, 60, 120, 180, 240, 300, 359].map(function (h) { return hex([h, Math.max(mix[1], 35), Math.max(mix[2], 45)]); }).join() + ')');
       $('m1').style.setProperty('--t', 'linear-gradient(90deg,' + hex([mix[0], 0, mix[2]]) + ',' + hex([mix[0], 100, mix[2]]) + ')');
       $('m2').style.setProperty('--t', 'linear-gradient(90deg,#000,' + hex([mix[0], mix[1], 100]) + ')');
@@ -200,9 +200,9 @@
     function done() {
       var n = pts(best); G.score += n; G.stats.paint += n; board(); pop('bs', '+' + n, 'good');
       if (G.solo) G.log.push([p[0] + ' ' + p[1], best + '%, +' + n, n >= 4 ? '🟩' : n === 3 ? '🟨' : '🟥']);
-      mix = bestMix; draw(); $('ci').innerHTML = '<div class="real" style="--real:' + p[2] + '"></div><span class="a">Yours</span><span class="b">' + p[2] + '</span>';
+      mix = bestMix; draw(); $('cl').textContent = 'Your best mix'; $('ci').innerHTML = '<div class="real" style="--real:' + p[2] + '"></div><span class="a">Yours</span><span class="b">' + p[2] + '</span>';
       [0, 1, 2].forEach(function (j) { $('m' + j).value = mix[j]; $('m' + j).disabled = true; });
-      $('hi').innerHTML = '<strong>' + best + '% match, ' + n + (n === 1 ? ' point' : ' points') + '</strong>' + esc(p[3]);
+      $('hi').className = 'hint logo'; $('hi').innerHTML = '<img src="img/' + p[4] + '.webp" alt="' + esc(p[0]) + ' logo"><div><strong>' + best + '% match, ' + n + (n === 1 ? ' point' : ' points') + '</strong>' + esc(p[3]) + '</div>';
       $('pr').innerHTML = '<button class="btn" id="pn">' + (i < N - 1 ? 'Next color' : G.solo ? 'See your score' : 'Back to the desk') + '</button>';
       $('pn').onclick = function () { i < N - 1 ? paint(i + 1) : after(); }; $('pn').focus({ preventScroll: true });
     }
@@ -212,6 +212,7 @@
       $('hi').innerHTML = '<strong>' + m + '% match</strong>' + hint(mix, t) + ' ' + (tries === 1 ? 'One try left.' : 'Two tries left.');
       if (!$('kp')) { $('pr').insertAdjacentHTML('beforeend', '<button class="btn alt" id="kp">Good enough</button>'); $('kp').onclick = done; }
     };
+    new Image().src = 'img/' + p[4] + '.webp';   // ready before the reveal
     draw(); board(); window.scrollTo(0, 0);
   }
 

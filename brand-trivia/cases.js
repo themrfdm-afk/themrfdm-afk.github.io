@@ -233,28 +233,28 @@ var CASES = [
   { s: 'fair', k: 'order', img: 'fairbury', item: 'Mascot costume repair', rows: [['Coat', 'PMS 7627 crimson'], ['Pants', 'PMS 7405 gold stripe'], ['Face', 'PMS 7499 "Jeff Skin Tone"']], from: 'Costume shop', r: 0, why: 'All three are official, and yes, "Jeff Skin Tone" is a named color in the guide.' }
 ];
 
-// PAINT: colors to mix from memory [school, color name, hex, note]
+// PAINT: colors to mix from memory [school, color name, hex, note, logo shown at the reveal]
 var PAINTS = [
-  ['Columbus', 'maroon', '#6F2C3F', 'Pantone 505.'],
-  ['Norfolk', 'Aggie Maroon', '#500000', 'Created for Texas A&M, borrowed by Norfolk.'],
-  ['Kearney', 'Bearcat Blue', '#0058A4', 'Pantone 293.'],
-  ['Kearney', 'Bearcat Gold', '#FBD206', 'Pantone 109.'],
-  ['Plattsmouth', 'Platte Blue', '#0559A9', 'Nearly a dead ringer for Kearney\'s Bearcat Blue.'],
-  ['North Platte', 'blue', '#1B58C6', 'The guide says it stands for trust, loyalty and imagination.'],
-  ['North Platte', 'gold', '#FDCE06', 'It stands for hope, power and celebration.'],
-  ['Pius X', 'green', '#046A38', 'Thunderbolt green.'],
-  ['Bergan Catholic', 'kelly green', '#238552', 'One of three greens in the guide.'],
-  ['Hemingford', 'Hemingford Red', '#BF1100', 'Pantone 485.'],
-  ['Adams Central', 'Patriots Red', '#C8102E', 'Crete and Westside use this same hex code.'],
-  ['Fairbury', 'crimson', '#A72D2A', 'Pantone 7627, for Jeff\'s coat.'],
-  ['Fairbury', '"Jeff Skin Tone"', '#FDEEB6', 'A real, official, named color. Pantone 7499.'],
-  ['Omaha Central', 'Eagle Purple', '#5C2F92', 'Pantone 2597.'],
-  ['Omaha Bryan', 'Forest Green', '#295135', 'Pantone 350.'],
-  ['Omaha Benson', 'kelly green', '#00704A', 'Pantone 356.'],
-  ['Omaha North', 'Viking Blue', '#0762AF', 'Pantone 286.'],
-  ['Grand Island', 'purple', '#5C2D91', 'Pantone 267. Nearly a twin of Omaha Central\'s Eagle Purple.'],
-  ['Omaha Westview', 'orange', '#ED7422', 'For the Wolverines.'],
-  ['Archangels Catholic', 'royal blue', '#1A3B7B', 'For the wisdom of God, the guide says.']
+  ['Columbus', 'maroon', '#6F2C3F', 'Pantone 505.', 'col_head'],
+  ['Norfolk', 'Aggie Maroon', '#500000', 'Created for Texas A&M, borrowed by Norfolk.', 'norf_head'],
+  ['Kearney', 'Bearcat Blue', '#0058A4', 'Pantone 293.', 'kea_k'],
+  ['Kearney', 'Bearcat Gold', '#FBD206', 'Pantone 109.', 'kea_k'],
+  ['Plattsmouth', 'Platte Blue', '#0559A9', 'Nearly a dead ringer for Kearney\'s Bearcat Blue.', 'plats'],
+  ['North Platte', 'blue', '#1B58C6', 'The guide says it stands for trust, loyalty and imagination.', 'np_dog'],
+  ['North Platte', 'gold', '#FDCE06', 'It stands for hope, power and celebration.', 'np_dog'],
+  ['Pius X', 'green', '#046A38', 'Thunderbolt green.', 'pius'],
+  ['Bergan Catholic', 'kelly green', '#238552', 'One of three greens in the guide.', 'berg_head'],
+  ['Hemingford', 'Hemingford Red', '#BF1100', 'Pantone 485.', 'hem_head'],
+  ['Adams Central', 'Patriots Red', '#C8102E', 'Crete and Westside use this same hex code.', 'ac_head'],
+  ['Fairbury', 'crimson', '#A72D2A', 'Pantone 7627, for Jeff\'s coat.', 'fairbury'],
+  ['Fairbury', '"Jeff Skin Tone"', '#FDEEB6', 'A real, official, named color. Pantone 7499.', 'fairbury'],
+  ['Omaha Central', 'Eagle Purple', '#5C2F92', 'Pantone 2597.', 'cen_flag'],
+  ['Omaha Bryan', 'Forest Green', '#295135', 'Pantone 350.', 'bry_head'],
+  ['Omaha Benson', 'kelly green', '#00704A', 'Pantone 356.', 'ben_head'],
+  ['Omaha North', 'Viking Blue', '#0762AF', 'Pantone 286.', 'nor_head'],
+  ['Grand Island', 'purple', '#5C2D91', 'Pantone 267. Nearly a twin of Omaha Central\'s Eagle Purple.', 'gi_main'],
+  ['Omaha Westview', 'orange', '#ED7422', 'For the Wolverines.', 'wv_head'],
+  ['Archangels Catholic', 'royal blue', '#1A3B7B', 'For the wisdom of God, the guide says.', 'arch_head']
 ];
 
 // LINEUP: [image, school, usable fakes]
