@@ -70,6 +70,7 @@ h1 { font-size: clamp(30px, 8.4vw, 50px); }
 .r5 { --k: #ffd100; --kt: #14171c; } .r4 { --k: #6b2fb3; --kt: #fff; } .r3 { --k: #1457b8; --kt: #fff; } .r2 { --k: #e3e6ea; --kt: #14171c; } .r1 { --k: #5b616a; --kt: #fff; }
 
 .call { margin-top: 16px; background: var(--sheet); min-height: 108px; padding: 14px 16px; border-left: 12px solid var(--k, var(--green)); }
+.call .more { margin-top: 12px; padding-top: 10px; border-top: 2px dashed currentColor; font-weight: 700; }
 .call h2 { font-size: clamp(21px, 5vw, 30px); }
 .call.team { border-left: 0; padding-left: 28px; } .call.team .ends { color: inherit; } .call.team .meter { box-shadow: 0 0 0 1.5px #fff; }
 .call.bad { --k: var(--no); } .call.bad h2 { color: var(--no); }
@@ -93,6 +94,7 @@ dialog::backdrop { background: rgb(20 23 28 / .6); }
 .ask { padding: 20px; }
 .ask h2 { font-size: 20px; line-height: 1.2; padding-right: 60px; }
 .ask .plain { position: absolute; right: 20px; top: 12px; }
+.now { margin-top: 8px; color: var(--soft); font-size: 15px; }
 .ask input { width: 100%; font-size: 18px; padding: 12px; margin-top: 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; }
 .list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 44vh; overflow: auto; }
 .list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; cursor: pointer; }
@@ -156,7 +158,7 @@ summary { cursor: pointer; font-weight: 700; } summary + p { margin-top: 12px; }
 <div class="floor">
   <details>
     <summary>How it works</summary>
-    <p>Pick a square and name a Nebraska high school that fits both its row and its column. Each school can be used once, and every guess counts, right or wrong. Easy sticks to big sports, recent decades, mascots and colors. Medium mixes in everything. Hard leans on smaller sports, runners-up and older titles, and gives you no misses to spare. Each level gets a new daily grid at midnight, and the New grid button makes as many more as you want.</p>
+    <p>Pick a square and name a Nebraska high school that fits both its row and its column. Each school can be used once, and every guess counts, right or wrong. Got guesses to spare? Tap a filled square to try a rarer school. It only swaps in if it's worth more, and the old school is free to use again. Easy sticks to big sports, recent decades, mascots and colors. Medium and Hard draw from every category, Easy ones included. Hard has fewer right answers per square and gives you no misses to spare. Each level gets a new daily grid at midnight, and the New grid button makes as many more as you want.</p>
     <p>Each right answer earns 5 to 100 points, and the high score wins. Rare picks earn the most, obvious ones the least, and empty squares score 0. Rarity is an estimate, not other players' picks: bigger schools with more state titles count as more obvious.</p>
     <p>Only current schools are in the list. If an old or combined team won, every current school that was part of it gets credit. Enrollment is the figure the NSAA lists. Results that NSAA pages disagree on are left out.</p>
   </details>
@@ -164,11 +166,12 @@ summary { cursor: pointer; font-weight: 700; } summary + p { margin-top: 12px; }
 <dialog id="ask">
   <div class="ask">
     <h2 id="q"></h2><button class="plain" id="close">Close</button>
+    <p class="now" id="now" hidden></p>
     <input id="box" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="School or town" aria-label="School or town" role="combobox" aria-expanded="true" aria-controls="list">
     <ul class="list" id="list" role="listbox"></ul>
   </div>
 </dialog>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id), { schools, cats, modes, start } = DATA;
 const utc = s => { const [y, m, d] = s.split('-'); return Date.UTC(y, m - 1, d); };
@@ -188,11 +191,13 @@ const makeSquares = () => Array.from({ length: 9 }, (_, i) => {
 });
 
 // Random grids follow the same rules as the daily ones in build.py.
-const BIG = /football|basketball|volleyball|track|boys wrestling/i;
+const BIG = /football|basketball|volleyball|track|boys wrestling|soccer/i, EASY = new Set(DATA.easy);
+// Shared links only need to be a fair grid, so links made under older rules keep working.
+const LINK = { min: 5, max: 999, big: 0, easy: 0 };
 const overlap = (a, b) => Object.keys(cats[a][1]).filter(s => s in cats[b][1]);
 function valid(p, m) {
   if (p.length !== 6 || p.some(k => !cats[k]) || new Set(p.map(k => cats[k][3])).size < 6) return false;
-  if (p.filter(k => BIG.test(cats[k][3])).length < m.big) return false;
+  if (p.filter(k => BIG.test(cats[k][3])).length < m.big || p.filter(k => EASY.has(k)).length < m.easy) return false;
   const size = k => Object.keys(cats[k][1]).length, fits = [];
   for (const a of p.slice(0, 3)) for (const b of p.slice(3)) {
     const f = overlap(a, b); if (f.length < m.min || f.length > m.max || f.length >= .85 * Math.min(size(a), size(b))) return false;
@@ -228,7 +233,7 @@ function tag(n, t = tier(n)) {
   const e = el('span', 'tag r' + t[0]), st = el('em', '', '★'.repeat(t[0]));
   st.append(el('s', '', '★'.repeat(5 - t[0]))); st.setAttribute('aria-hidden', 'true'); e.append(st, t[1]); return e;
 }
-let sel = null, fresh = null, opts = [], at = 0;
+let sel = null, fresh = null, fresh_ok = true, opts = [], at = 0;
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const dark = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b < .18; };
@@ -254,24 +259,27 @@ function draw() {
       const s = schools[p]; b.classList.add('hit');
       paint(b, p);
       b.append(el('b', s[0].length > 17 ? 'long' : '', s[0]), tag(q.share.get(p)), el('small', '', '+' + points(q.share.get(p))));
-      if (i === fresh) b.classList.add('new');
+      if (i === fresh) b.classList.add(fresh_ok ? 'new' : 'miss');
     } else if (st.over) b.classList.add('empty'), b.append(el('span', '', 'Empty'), el('span', '', '0'));
     else { b.classList.add('open'); b.append(el('i', '', '+')); if (i === fresh) b.classList.add('miss'); }
     if (i === sel && st.over) b.classList.add('sel');
     b.setAttribute('aria-label', `${q.r[0]} and ${q.c[0]}: ${p != null ? `${schools[p][0]}, ${tier(q.share.get(p))[1]}, ${pts(q.share.get(p))}` : 'empty'}`);
-    b.onclick = () => st.over || p != null ? detail(i) : ask(i);
+    b.onclick = () => st.over ? detail(i) : ask(i);
     g.append(b);
   });
   const n = st.picks.filter(p => p != null).length;
   $('left').textContent = st.left; $('left').classList.toggle('low', st.left < 3); $('score').textContent = total(); fresh = null;
-  $('quit').hidden = st.over;
+  $('quit').hidden = st.over; $('quit').textContent = st.picks.includes(null) ? 'Give up' : 'Finish';
   $('results').hidden = !st.over; if (st.over) { $('ans').hidden = true; results(); } $('done').hidden = !st.over;
   $('final').textContent = `Final score: ${total()}`; $('tally').textContent = `${n} of 9 squares filled`;
 }
 
 function ask(i) {
   sel = i; $('ans').hidden = true;
-  $('q').textContent = `${squares[i].r[0]} + ${squares[i].c[0]}`;
+  const q = squares[i], p = st.picks[i];
+  $('q').textContent = `${q.r[0]} + ${q.c[0]}`;
+  $('now').hidden = p == null;
+  if (p != null) $('now').textContent = `Now: ${schools[p][0]}, ${pts(q.share.get(p))}. A right guess only replaces it if it's worth more.`;
   $('box').value = ''; $('ask').showModal(); $('box').focus(); search();
 }
 const flat = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').replace(/\bsaint\b/g, 'st').replace(/ +/g, ' ').trim();
@@ -294,12 +302,15 @@ function list() {
   $('list').children[at]?.scrollIntoView({ block: 'nearest' });
 }
 function guess(s) {
-  const q = squares[sel], ok = q.share.has(s);
-  st.left--;
-  fresh = sel;
-  if (ok) { st.picks[sel] = s; praise(sel); }
-  else { st.wrong.push(sel + ':' + s); say('No match', `${schools[s][0]} doesn't fit ${q.r[0]} + ${q.c[0]}.`, true); }
-  if (!st.left || !st.picks.includes(null)) st.over = true;
+  const q = squares[sel], ok = q.share.has(s), had = st.picks[sel];
+  st.left--; fresh = sel; fresh_ok = ok;
+  if (!ok) { st.wrong.push(sel + ':' + s); say('No match', `${schools[s][0]} doesn't fit ${q.r[0]} + ${q.c[0]}.`, true); }
+  else if (had != null && points(q.share.get(s)) <= points(q.share.get(had))) {
+    fresh = null;
+    say('Not rarer', `${schools[s][0]} fits, but it's worth ${pts(q.share.get(s))}. Keeping ${schools[had][0]} at ${pts(q.share.get(had))}.`);
+  } else { st.picks[sel] = s; praise(sel); }
+  if (!st.left) st.over = true;
+  else if (!st.picks.includes(null)) $('say').append(el('p', 'more', `Grid full! You have ${st.left} ${st.left === 1 ? 'guess' : 'guesses'} left. Tap any banner to try a rarer school, or hit Finish.`));
   save(); sel = null; $('ask').close(); draw();
 }
 // The end-of-round list: all nine squares, each opening to every answer.
@@ -349,7 +360,7 @@ $('box').onkeydown = e => {
 };
 $('close').onclick = () => $('ask').close();
 $('ask').onclick = e => { if (e.target === $('ask')) $('ask').close(); };
-$('quit').onclick = () => { if (confirm('End this grid? Empty squares score 0.')) { st.over = true; save(); say('Grid over', 'Your score and every answer are below.'); draw(); } };
+$('quit').onclick = () => { if (!st.picks.includes(null) || confirm('End this grid? Empty squares score 0.')) { st.over = true; save(); say('Grid over', 'Your score and every answer are below.'); draw(); } };
 $('share').onclick = async () => {
   const m = st.picks.map((p, i) => p == null ? '⬜' : ['⬛', '🟫', '🟦', '🟪', '🟨'][tier(squares[i].share.get(p))[0] - 1]);
   const text = `Nine Schools ${NAMES[mode]} ${random ? 'random grid' : '#' + (dayNo + 1)}\nScore ${total()}\n${[0, 3, 6].map(i => m.slice(i, i + 3).join('')).join('\n')}${random ? '\n' + location.href : ''}`;
@@ -359,7 +370,7 @@ $('share').onclick = async () => {
 // Links without a mode are medium. With no grid in the address, show today's grid in the mode last chosen.
 function load() {
   const at = new URLSearchParams(location.hash.slice(1)), h = at.get('g')?.split('-').map(Number), linked = at.get('m') || 'medium';
-  random = !!h && linked in NAMES && valid(h, modes[linked]);
+  random = !!h && linked in NAMES && valid(h, LINK);
   let last; try { last = localStorage.getItem(KEY + '-mode'); } catch {}
   mode = random ? linked : last in NAMES ? last : 'medium';
   const days = modes[mode].days;
@@ -367,7 +378,6 @@ function load() {
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === mode);
   st = { day: random ? 'random' : dayNo, grid: puzzle.join(), picks: Array(9).fill(null), left: modes[mode].guesses, over: false, wrong: [] };
   try { const s = JSON.parse(localStorage.getItem(store())); if (s && s.day === st.day && s.grid === st.grid) st = s; } catch {}
-  if (!st.picks.includes(null)) st.over = true;   // rounds filled before this ended them
   sel = fresh = null; if ($('ask').open) $('ask').close(); $('ans').hidden = true; $('share').textContent = 'Copy result'; $('today').hidden = !random;
   $('date').textContent = random ? 'Random grid' : `#${dayNo + 1}, ` + now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   st.over ? say('Grid over', 'Your score and every answer are below.') : say('Go for rare', 'High score wins. The fewer people who would think of a school, the more points it earns.');
