@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nine Schools: The Nebraska High School Grid</title>
+<meta name="description" content="A daily grid built from a century of Nebraska high school state champions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Doto:wght@900&family=Prompt:wght@400;500;700&display=swap">
+<style>
+/* A high school gym: painted block wall, scoreboard, championship banners, maple floor. */
+:root { --ink: #14171c; --soft: #50565f; --wall: #d3d8d6; --joint: #c3c9c7; --sheet: #fff; --line: #c9ced6; --green: #0c4030; --led: #ffb838; --gold: #ffd100; --no: #c8102e; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--ink); font: 400 16px/1.5 Prompt, system-ui, sans-serif;
+  background: var(--wall) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='80'%3E%3Cpath d='M0 .5H96M0 40.5H96M.5 0V40M48.5 40V80' stroke='%23c3c9c7' stroke-width='2'/%3E%3C/svg%3E"); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+h1, h2, .num { font-family: 'Alfa Slab One', Rockwell, serif; font-weight: 400; line-height: 1.05; margin: 0; }
+p { margin: 0; }
+.page { width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 12px 32px; flex: 1; }
+
+/* Scoreboard */
+.board { background: var(--green); color: #fff; border: 3px solid #fff; outline: 5px solid var(--green); margin: 5px 5px 22px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; box-shadow: 0 12px 18px rgb(20 23 28 / .3); }
+h1 { font-size: clamp(30px, 8.4vw, 50px); }
+.board p { font-size: 14px; color: #d5e6de; margin-top: 4px; }
+.leds { display: flex; gap: 10px; flex: none; }
+.leds div { text-align: center; font-size: 13px; font-weight: 500; line-height: 1; }
+.led { display: block; background: #0b0d0c; color: var(--led); font: 900 42px/1 Doto, ui-monospace, monospace; padding: 5px 8px 6px; margin-bottom: 6px; min-width: 60px; text-align: right; text-shadow: 0 0 10px rgb(255 184 56 / .55); }
+#left.low { color: #ff5a3c; text-shadow: 0 0 10px rgb(255 90 60 / .6); }
+
+.grid { display: grid; grid-template-columns: minmax(0, .8fr) repeat(3, minmax(0, 1fr)); gap: 10px 7px; }
+.head { display: flex; align-items: flex-end; justify-content: center; text-align: center; font-weight: 700; font-size: clamp(11.5px, 2.3vw, 16px); line-height: 1.22; padding: 2px 2px 4px; text-wrap: balance; overflow-wrap: break-word; }
+.head.row { align-items: center; justify-content: flex-start; text-align: left; padding: 0 4px 16% 0; }
+
+/* Banners. The trim is the school's second color. */
+.cell { --shape: polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%); position: relative; isolation: isolate; aspect-ratio: 1 / 1.28; min-width: 0; border: 0; background: none; padding: 10px 7px 16%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; filter: drop-shadow(0 5px 4px rgb(20 23 28 / .28)); transform-origin: top; }
+.cell::before, .cell::after { content: ''; position: absolute; z-index: -1; clip-path: var(--shape); }
+.cell::before { inset: 0; background: var(--c2, #aab2b0); }
+.cell::after { inset: clamp(4px, 1vw, 7px); background: var(--c1, #e9eceb); }
+.cell.open i { font: 400 30px/1 'Alfa Slab One', serif; color: #8d9794; }
+.cell.open { filter: none; transition: transform .15s; }
+.cell.open:hover { transform: translateY(3px); }
+.cell.open:hover::before { background: var(--green); } .cell.open:hover i { color: var(--green); }
+.cell.empty { filter: none; color: var(--soft); font-size: 13px; line-height: 1.3; }
+.cell.sel::before { background: var(--ink); }
+.cell.hit { color: var(--t1); }
+.cell.hit b { font: 400 clamp(11.5px, 2.75vw, 20px)/1.1 'Alfa Slab One', serif; overflow-wrap: break-word; max-width: 100%; }
+.cell.hit b.long { font-size: clamp(10px, 2.2vw, 16px); }
+.cell small { font-size: clamp(11px, 1.9vw, 13px); margin-top: 3px; line-height: 1.2; }
+.cell.new { animation: drop .6s cubic-bezier(.2, 1.3, .4, 1); }
+.cell.miss { animation: miss .4s; }
+@keyframes drop { from { transform: scaleY(.05); } }
+@keyframes miss { 25%, 75% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+
+/* Rarity: stars plus a word, same everywhere */
+.tag { display: inline-flex; flex-direction: column; align-items: center; background: var(--k); color: var(--kt); font-weight: 700; line-height: 1.1; padding: 3px 6px 4px; margin-top: 6px; white-space: nowrap; font-size: clamp(10.5px, 2vw, 14px); box-shadow: 0 0 0 1.5px #fff; }
+.tag em { font-style: normal; letter-spacing: .5px; font-size: .95em; }
+.tag em s { text-decoration: none; opacity: .32; }
+.r5 { --k: #ffd100; --kt: #14171c; } .r4 { --k: #6b2fb3; --kt: #fff; } .r3 { --k: #1457b8; --kt: #fff; } .r2 { --k: #e3e6ea; --kt: #14171c; } .r1 { --k: #5b616a; --kt: #fff; }
+
+.call { margin-top: 16px; background: var(--sheet); min-height: 108px; padding: 14px 16px; border-left: 12px solid var(--k, var(--green)); }
+.call h2 { font-size: clamp(21px, 5vw, 30px); }
+.call.bad { --k: var(--no); } .call.bad h2 { color: var(--no); }
+.call .tag { margin: 0; font-size: 16px; padding: 6px 12px; }
+.call .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.meter { position: relative; height: 12px; margin: 16px 8px 6px; background: linear-gradient(90deg, #eef0f2, #8b939e); }
+.meter i { position: absolute; top: -6px; width: 8px; height: 24px; margin-left: -4px; background: var(--ink); box-shadow: 0 0 0 2px #fff; }
+.ends { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--soft); }
+
+.key { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
+.key .tag { margin: 0; padding: 4px 0 5px; font-size: clamp(11px, 2vw, 14px); } .key small { font-weight: 400; font-size: clamp(11px, 1.8vw, 13px); }
+.foot button { white-space: nowrap; }
+.foot { display: flex; align-items: center; gap: 18px; margin-top: 14px; }
+.foot #quit { margin-left: auto; }
+.plain { background: none; border: 0; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; }
+.go { background: var(--gold); color: var(--ink); border: 0; padding: 12px 22px; font-weight: 700; }
+.go:hover { background: #fff; }
+
+dialog { border: 0; border-top: 12px solid var(--green); padding: 0; width: min(480px, calc(100vw - 24px)); max-height: 84vh; margin-top: 8vh; background: var(--sheet); color: var(--ink); }
+dialog::backdrop { background: rgb(20 23 28 / .6); }
+.ask { padding: 20px; }
+.ask h2 { font-size: 20px; line-height: 1.2; padding-right: 60px; }
+.ask .plain { position: absolute; right: 20px; top: 12px; }
+.ask input { width: 100%; font-size: 18px; padding: 12px; margin-top: 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; }
+.list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 44vh; overflow: auto; }
+.list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; cursor: pointer; }
+.list li span { color: var(--soft); font-size: 14px; text-align: right; }
+.list li.on { background: var(--gold); } .list li.on span { color: var(--ink); }
+.list li.used { opacity: .5; cursor: default; }
+.list li.none { cursor: default; color: var(--soft); }
+
+.done { background: var(--green); color: #fff; padding: 18px 20px; margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+.done h2 { font-size: 28px; }
+.ans { background: var(--sheet); padding: 20px; margin-top: 12px; }
+.ans h2 { font-size: 20px; line-height: 1.2; }
+.ans p { margin-top: 6px; color: var(--soft); font-size: 15px; }
+.ans ol { list-style: none; margin: 14px 0 0; padding: 0; }
+.ans li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.ans li small { grid-column: 1 / -1; color: var(--soft); font-size: 13.5px; }
+.ans li.you b::after { content: ' (your pick)'; font-weight: 400; }
+.floor { background: #d9a867 repeating-linear-gradient(90deg, transparent 0 46px, rgb(110 66 20 / .28) 46px 48px); border-top: 14px solid var(--green); }
+details { max-width: 760px; margin: 0 auto; padding: 18px 14px 28px; font-size: 15px; }
+details p { background: #fff; padding: 12px 16px 0; } details p:last-child { padding-bottom: 14px; }
+@media (min-width: 620px) {
+  .cell { aspect-ratio: 1 / .98; padding-top: 6px; } .head.row { padding-bottom: 12%; }
+  .cell .tag { font-size: 15.5px; padding: 5px 12px 6px; margin-top: 8px; } .cell small { font-size: 15px; margin-top: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { .cell { animation: none !important; transition: none !important; } }
+summary { cursor: pointer; font-weight: 700; } summary + p { margin-top: 12px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="board">
+    <div><h1>Nine Schools</h1><p id="date"></p></div>
+    <div class="leds"><div><span class="led" id="score"></span>Score</div><div><span class="led" id="left"></span>Guesses</div></div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <div class="call" id="say" role="status"></div>
+  <div class="foot"><button class="go" id="fresh">New grid</button><button class="plain" id="today" hidden>Today's grid</button><button class="plain" id="quit">Give up</button></div>
+  <div class="key" id="key" aria-label="Rarity levels"></div>
+  <section class="done" id="done" hidden>
+    <div><h2 id="final"></h2><p id="tally"></p></div>
+    <button class="go" id="share">Copy result</button>
+  </section>
+  <section class="ans" id="ans" hidden></section>
+</main>
+<div class="floor">
+  <details>
+    <summary>How it works</summary>
+    <p>Pick a square and name a Nebraska high school that fits both its row and its column. You get eleven guesses, right or wrong, and each school can be used once. A new daily grid arrives at midnight, and the New grid button makes as many more as you want.</p>
+    <p>Your score adds up the percentage for each square, and lower is better. An empty square costs 100. The percentages are estimates, not other players' picks: bigger schools with more state titles count as more obvious answers. The fewer stars, the more obvious the pick.</p>
+    <p>Only current schools are in the list. If an old or combined team won, every current school that was part of it gets credit. Enrollment is the figure the NSAA lists. Results that NSAA pages disagree on are left out.</p>
+  </details>
+</div>
+<dialog id="ask">
+  <div class="ask">
+    <h2 id="q"></h2><button class="plain" id="close">Close</button>
+    <input id="box" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="School or town" aria-label="School or town" role="combobox" aria-expanded="true" aria-controls="list">
+    <ul class="list" id="list" role="listbox"></ul>
+  </div>
+</dialog>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id), { schools, cats, days, start } = DATA;
+const utc = s => { const [y, m, d] = s.split('-'); return Date.UTC(y, m - 1, d); };
+const now = new Date(), pad = n => String(n).padStart(2, '0');
+const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const dayNo = Math.max(0, Math.round((utc(today) - utc(start)) / 864e5));
+const daily = days[dayNo % days.length];
+let puzzle, rows, cols, squares, st, random;
+const GUESSES = 11, KEY = 'nine-schools-2', pct = n => (n < 10 ? n.toFixed(1) : Math.round(n)) + '%';
+
+// Each square: every school that fits, with its share of the square's total weight.
+const makeSquares = () => Array.from({ length: 9 }, (_, i) => {
+  const r = cats[rows[i / 3 | 0]], c = cats[cols[i % 3]];
+  const fit = Object.keys(r[1]).filter(s => s in c[1]).map(Number);
+  const total = fit.reduce((t, s) => t + schools[s][4], 0);
+  return { r, c, share: new Map(fit.map(s => [s, 100 * schools[s][4] / total]).sort((a, b) => b[1] - a[1])) };
+});
+
+// Random grids follow the same rules as the daily ones in build.py.
+const BIG = /football|basketball|volleyball|track|boys wrestling/i;
+const overlap = (a, b) => Object.keys(cats[a][1]).filter(s => s in cats[b][1]);
+function valid(p) {
+  if (p.length !== 6 || p.some(k => !cats[k]) || new Set(p.map(k => cats[k][3])).size < 6) return false;
+  if (p.filter(k => BIG.test(cats[k][3])).length < 2) return false;
+  const size = k => Object.keys(cats[k][1]).length, fits = [];
+  for (const a of p.slice(0, 3)) for (const b of p.slice(3)) {
+    const f = overlap(a, b); if (f.length < 6 || f.length >= .85 * Math.min(size(a), size(b))) return false;
+    fits.push(f);
+  }
+  // Make sure nine different schools can fill it.
+  const owner = {}, seat = (q, seen) => fits[q].some(s => !seen.has(s) && (seen.add(s), !(s in owner) || seat(owner[s], seen)) && (owner[s] = q, true));
+  return fits.every((_, q) => seat(q, new Set()));
+}
+function randomGrid() {
+  const kinds = {}, any = a => a[Math.random() * a.length | 0];
+  cats.forEach((c, k) => (kinds[c[2]] ??= []).push(k));
+  for (;;) {
+    const p = [any(kinds.sport), any(kinds.sport), any(kinds.sport), any(Math.random() < .5 ? kinds.profile : kinds.sport), any(kinds.title), any(kinds.profile)];
+    for (let i = 5; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; }
+    if (valid(p)) return p;
+  }
+}
+const store = () => KEY + (random ? '-random' : '');
+const save = () => { try { localStorage.setItem(store(), JSON.stringify(st)); } catch {} };
+
+// Rarity levels: [stars, name, percentage has to be below this]
+const TIERS = [[5, 'Ultra rare', .5], [4, 'Rare', 2], [3, 'Uncommon', 6], [2, 'Common', 15], [1, 'Obvious', Infinity]];
+const tier = n => TIERS.find(t => n < t[2]);
+function tag(n, t = tier(n)) {
+  const e = el('span', 'tag r' + t[0]), st = el('em', '', '★'.repeat(t[0]));
+  st.append(el('s', '', '★'.repeat(5 - t[0]))); st.setAttribute('aria-hidden', 'true'); e.append(st, t[1]); return e;
+}
+let sel = null, fresh = null, opts = [], at = 0;
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const dark = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b < .18; };
+const total = () => squares.reduce((t, q, i) => t + (st.picks[i] == null ? 100 : q.share.get(st.picks[i])), 0);
+function say(title, text, bad) {
+  $('say').className = 'call' + (bad ? ' bad' : ''); $('say').replaceChildren(el('h2', '', title), el('p', '', text));
+}
+function praise(i) {
+  const q = squares[i], s = st.picks[i], n = q.share.get(s), all = [...q.share.keys()], place = all.length - all.indexOf(s);
+  const top = el('div', 'top'), left = el('div'), m = el('div', 'meter'), dot = el('i'), ends = el('div', 'ends');
+  left.append(el('h2', '', schools[s][0]), el('p', '', `${place === 1 ? 'The rarest' : `No. ${place} rarest`} of ${all.length} answers, +${pct(n).slice(0, -1)} points`));
+  top.append(left, tag(n)); dot.style.left = 100 * (1 - (place - 1) / Math.max(1, all.length - 1)) + '%'; m.append(dot);
+  ends.append(el('span', '', 'Most obvious'), el('span', '', 'Rarest'));
+  $('say').className = 'call r' + tier(n)[0]; $('say').replaceChildren(top, m, ends);
+}
+function draw() {
+  const g = $('grid'); g.replaceChildren(el('div'), ...cols.map(c => el('div', 'head', cats[c][0])));
+  squares.forEach((q, i) => {
+    if (i % 3 === 0) g.append(el('div', 'head row', q.r[0]));
+    const p = st.picks[i], b = el('button', 'cell');
+    if (p != null) {
+      const s = schools[p]; b.classList.add('hit');
+      b.style.cssText = `--c1:${s[2]};--c2:${s[3]};--t1:${dark(s[2]) ? '#fff' : '#14171c'}`;
+      b.append(el('b', s[0].length > 17 ? 'long' : '', s[0]), tag(q.share.get(p)), el('small', '', pct(q.share.get(p))));
+      if (i === fresh) b.classList.add('new');
+    } else if (st.over) b.classList.add('empty'), b.append(el('span', '', 'Empty'), el('span', '', '+100'));
+    else { b.classList.add('open'); b.append(el('i', '', '+')); if (i === fresh) b.classList.add('miss'); }
+    if (i === sel && st.over) b.classList.add('sel');
+    b.setAttribute('aria-label', `${q.r[0]} and ${q.c[0]}: ${p != null ? `${schools[p][0]}, ${tier(q.share.get(p))[1]}, ${pct(q.share.get(p))}` : 'empty'}`);
+    b.onclick = () => st.over || p != null ? detail(i) : ask(i);
+    g.append(b);
+  });
+  const n = st.picks.filter(p => p != null).length;
+  $('left').textContent = st.left; $('left').classList.toggle('low', st.left < 3); $('score').textContent = Math.round(total()); fresh = null;
+  $('quit').hidden = st.over; $('done').hidden = !st.over;
+  $('final').textContent = `Final score: ${Math.round(total())}`; $('tally').textContent = `${n} of 9 squares filled`;
+}
+
+function ask(i) {
+  sel = i; $('ans').hidden = true;
+  $('q').textContent = `${squares[i].r[0]} + ${squares[i].c[0]}`;
+  $('box').value = ''; $('ask').showModal(); $('box').focus(); search();
+}
+const flat = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').replace(/\bsaint\b/g, 'st').replace(/ +/g, ' ').trim();
+const index = schools.map((s, i) => ({ i, name: flat(s[0]), town: flat(s[1]) }));
+function search() {
+  const t = flat($('box').value), rank = x => x.name.startsWith(t) ? 0 : (' ' + x.name).includes(' ' + t) ? 1 : x.town.startsWith(t) ? 2 : x.name.includes(t) ? 3 : 9;
+  opts = t ? index.map(x => [rank(x), x]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).slice(0, 30).map(x => x[1].i) : [];
+  at = opts.findIndex(s => !blocked(s)); list();
+}
+const blocked = s => st.picks.includes(s) ? 'already used' : st.wrong.includes(sel + ':' + s) ? 'already tried here' : '';
+function list() {
+  $('list').replaceChildren(...opts.map((s, k) => {
+    const li = el('li', k === at ? 'on' : '', schools[s][0]), no = blocked(s);
+    li.append(el('span', '', no || schools[s][1])); if (no) li.classList.add('used');
+    li.id = 'o' + k; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', k === at);
+    li.onclick = () => no || guess(s); return li;
+  }));
+  if (!opts.length && $('box').value.trim()) $('list').append(el('li', 'none', 'No current school matches that.'));
+  $('box').setAttribute('aria-activedescendant', at >= 0 ? 'o' + at : '');
+  $('list').children[at]?.scrollIntoView({ block: 'nearest' });
+}
+function guess(s) {
+  const q = squares[sel], ok = q.share.has(s);
+  st.left--;
+  fresh = sel;
+  if (ok) { st.picks[sel] = s; praise(sel); }
+  else { st.wrong.push(sel + ':' + s); say('No match', `${schools[s][0]} doesn't fit ${q.r[0]} + ${q.c[0]}.`, true); }
+  if (!st.left) st.over = true;
+  save(); sel = null; $('ask').close(); draw();
+}
+function detail(i) {
+  const q = squares[i], a = $('ans'); sel = i; draw();
+  const who = st.over ? [...q.share] : [[st.picks[i], q.share.get(st.picks[i])]];
+  a.replaceChildren(el('h2', '', `${q.r[0]} + ${q.c[0]}`));
+  if (st.over) a.append(el('p', '', `${q.share.size} schools fit, most obvious first.`));
+  const ol = el('ol');
+  for (const [s, n] of who) {
+    const li = el('li', s === st.picks[i] ? 'you' : ''); li.append(el('b', '', schools[s][0]), el('span', '', `${tier(n)[1]}, ${pct(n)}`));
+    for (const c of [q.r, q.c]) li.append(el('small', '', `${c[0]}: ${c[1][s]}`));
+    ol.append(li);
+  }
+  a.append(ol); a.hidden = false; a.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+$('box').oninput = search;
+$('box').onkeydown = e => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (step && opts.some(s => !blocked(s))) { e.preventDefault(); do at = (at + step + opts.length) % opts.length; while (blocked(opts[at])); list(); }
+  if (e.key === 'Enter' && at >= 0 && opts.length) { e.preventDefault(); guess(opts[at]); }
+};
+$('close').onclick = () => $('ask').close();
+$('ask').onclick = e => { if (e.target === $('ask')) $('ask').close(); };
+$('quit').onclick = () => { if (confirm('End this grid? Empty squares cost 100 each.')) { st.over = true; save(); say('Grid over', 'Pick any square to see every answer.'); draw(); } };
+$('share').onclick = async () => {
+  const m = st.picks.map((p, i) => p == null ? '⬜' : ['⬛', '🟫', '🟦', '🟪', '🟨'][tier(squares[i].share.get(p))[0] - 1]);
+  const text = `Nine Schools ${random ? 'random grid' : '#' + (dayNo + 1)}\nScore ${Math.round(total())}\n${[0, 3, 6].map(i => m.slice(i, i + 3).join('')).join('\n')}${random ? '\n' + location.href : ''}`;
+  try { await navigator.clipboard.writeText(text); $('share').textContent = 'Copied'; } catch { prompt('Copy your result:', text); }
+};
+// A random grid lives in the address (#g=...), so it survives a reload and can be sent to someone.
+function load() {
+  const h = (location.hash.match(/^#g=([\d-]+)$/) || [])[1]?.split('-').map(Number);
+  random = !!h && valid(h); puzzle = random ? h : daily; rows = puzzle.slice(0, 3); cols = puzzle.slice(3); squares = makeSquares();
+  st = { day: random ? 'random' : dayNo, grid: puzzle.join(), picks: Array(9).fill(null), left: GUESSES, over: false, wrong: [] };
+  try { const s = JSON.parse(localStorage.getItem(store())); if (s && s.day === st.day && s.grid === st.grid) st = s; } catch {}
+  sel = fresh = null; if ($('ask').open) $('ask').close(); $('ans').hidden = true; $('share').textContent = 'Copy result'; $('today').hidden = !random;
+  $('date').textContent = random ? 'Random grid' : `#${dayNo + 1}, ` + now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  st.over ? say('Grid over', 'Pick any square to see every answer.') : say('Go for rare', 'Lower scores win. Schools few people would think of add the fewest points.');
+  draw();
+}
+$('fresh').onclick = () => { location.hash = 'g=' + randomGrid().join('-'); scrollTo({ top: 0 }); };
+$('today').onclick = () => { history.pushState(null, '', location.pathname + location.search); load(); };
+onhashchange = onpopstate = load;
+TIERS.forEach((t, k) => { const e = tag(0, t); e.append(el('small', '', k === 4 ? '15% and up' : `under ${t[2]}%`)); $('key').append(e); });
+load();
+</script>
+</body>
+</html>
