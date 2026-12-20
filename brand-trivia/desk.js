@@ -1,12 +1,13 @@
 (function () {
   var main = document.getElementById('main'), $ = function (id) { return document.getElementById(id); };
   var PER = 6, MAXF = 5;
-  var G, timer, clockOn = true;
+  var G, timer, clockOn = true, hard = false; // hard = no binder in any quarter
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function ordinal(n) { return ['1st', '2nd', '3rd', '4th'][n]; }
-  function getBest() { try { return +localStorage.getItem('offbrand-desk') || 0; } catch (e) { return 0; } }
+  function bestKey(h) { return h ? 'offbrand-desk-hard' : 'offbrand-desk'; }
+  function getBest(h) { try { return +localStorage.getItem(bestKey(h)) || 0; } catch (e) { return 0; } }
 
   /* ---------- scoreboard ---------- */
   function board() {
@@ -53,8 +54,8 @@
   function preQuarter() {
     var s = SHIFTS[G.q]; G.run = false; G.time = s.time; G.at = 0; G.save = { score: G.score, fouls: G.fouls, log: G.log.slice(), stats: Object.assign({}, G.stats) }; board();
     main.innerHTML = '<div class="card"><h2>' + ordinal(G.q) + ' quarter</h2>' + (s.schools ?
-      '<p>Six submissions from these schools. The binder has their rules, so use it. Or don\'t, if you already know.</p><ul class="roll">' + s.schools.map(function (k) { return '<li style="--c:' + BINDER[k].c + '">' + BINDER[k].name + '</li>'; }).join('') + '</ul>' :
-      '<p>Every school is in play, and somebody borrowed the binder.</p><p>You\'ll see a school\'s rules only after you reject something. Trust yourself.</p>') +
+      '<p>Six submissions from these schools. ' + (hard ? 'No binder, so you\'ll see a school\'s rules only after you stamp.' : 'The binder has their rules, so use it. Or don\'t, if you already know.') + '</p><ul class="roll">' + s.schools.map(function (k) { return '<li style="--c:' + BINDER[k].c + '">' + BINDER[k].name + '</li>'; }).join('') + '</ul>' :
+      (hard ? '<p>Every school is in play. Still no binder.</p>' : '<p>Every school is in play, and somebody borrowed the binder.</p><p>You\'ll see a school\'s rules only after you stamp. Trust yourself.</p>')) +
       '<div class="row"><button class="btn" id="go">Start the clock</button></div></div>';
     $('go').onclick = function () { G.deck = deal(); G.deck.forEach(function (c) { if (c.img) new Image().src = 'img/' + c.img + '.webp'; }); G.tab = s.schools ? s.schools[0] : null; nextCase(); };
     $('go').focus({ preventScroll: true }); window.scrollTo(0, 0);
@@ -69,7 +70,7 @@
   }
   function binder(mode, pick) {
     var b = $('binder'), sc = SHIFTS[G.q].schools, c = G.c, k = mode ? c.s : G.tab, h = '<button class="closeb" id="cb">Close</button>';
-    if (!sc && !mode) { b.innerHTML = h + '<div class="shut"><p>Borrowed the binder. Back Monday.<br>You know this stuff anyway!</p></div>'; }
+    if ((hard || !sc) && !mode) { b.innerHTML = h + '<div class="shut"><p>Borrowed the binder. Back Monday.<br>You know this stuff anyway!</p></div>'; }
     else {
       var B = BINDER[k];
       h += '<div class="tabs" role="tablist">' + (sc || [k]).map(function (s) { return '<button role="tab" style="--c:' + BINDER[s].c + '" data-s="' + s + '" aria-selected="' + (s === k) + '"' + (mode ? ' disabled' : '') + '>' + BINDER[s].name.replace('Omaha ', '').replace(' Catholic', '') + '</button>'; }).join('') + '</div><div class="sheet">' +
@@ -201,24 +202,24 @@
 
   /* ---------- the end and the beginning ---------- */
   function finish(left) {
-    var s = G.score, old = getBest(), st = G.stats;
+    var s = G.score, old = getBest(hard), st = G.stats;
     var r = s >= 90 ? ['Commissioner of Logos', 'Schools call you before they call the printer.'] : s >= 75 ? ['Director of Compliance', 'You notice the red line under CRETE at 60 mph.'] : s >= 58 ? ['Certified inspector', 'Solid work. A few tilted bears got past you.'] : s >= 40 ? ['Junior inspector', 'You have the stamp. You\'re still learning the binder.'] : ['Font free-for-all', 'Adams Central warned everyone about this.'];
-    if (s > old) try { localStorage.setItem('offbrand-desk', s); } catch (e) {}
+    if (s > old) try { localStorage.setItem(bestKey(hard), s); } catch (e) {}
     main.innerHTML = '<div class="card"><div class="final">' + s + '</div><h2>' + r[0] + '</h2><p>' + r[1] + (left ? ' The final buzzer beat ' + (left === 1 ? 'your last submission.' : left + ' submissions.') : '') + (s > old && old ? ' New personal best.' : '') + '</p><ul class="tally">' +
-      [['Out of', '100 possible'], ['Right calls', st.right + ' of 24'], ['Rules cited', st.cites], ['Paint points', st.paint + ' of 20'], ['Lineup points', st.line + ' of 8'], ['Fouls', G.fouls]].map(function (x) { return '<li><span>' + x[0] + '</span><b>' + x[1] + '</b></li>'; }).join('') +
+      [['Out of', '100 possible'], ['Mode', hard ? 'Hard, no binder' : 'Regular'], ['Right calls', st.right + ' of 24'], ['Rules cited', st.cites], ['Paint points', st.paint + ' of 20'], ['Lineup points', st.line + ' of 8'], ['Fouls', G.fouls]].map(function (x) { return '<li><span>' + x[0] + '</span><b>' + x[1] + '</b></li>'; }).join('') +
       '</ul><div class="row"><button class="btn" id="ag">Work another shift</button><button class="btn alt" id="sh">Copy my score</button><button class="btn alt" id="hm">Go home</button></div></div>';
     $('ag').onclick = start; $('hm').onclick = title;
     $('sh').onclick = function () {
-      var t = 'Off Brand: The Compliance Desk\n' + r[0] + ', ' + s + '/100\n' + G.log.map(function (x) { return x ? '🟩' : '🟥'; }).join('').replace(/((?:🟩|🟥){6})/gu, '$1\n').trim() + '\n' + location.href.split('#')[0], d = function () { $('sh').textContent = 'Copied'; }, f = function () { window.prompt('Copy your score:', t); };
+      var t = 'Off Brand: The Compliance Desk\n' + r[0] + ', ' + s + '/100' + (hard ? ' (hard mode)' : '') + '\n' + G.log.map(function (x) { return x ? '🟩' : '🟥'; }).join('').replace(/((?:🟩|🟥){6})/gu, '$1\n').trim() + '\n' + location.href.split('#')[0], d = function () { $('sh').textContent = 'Copied'; }, f = function () { window.prompt('Copy your score:', t); };
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(d, f); else f();
     };
     window.scrollTo(0, 0);
   }
   function title() {
-    G = null; $('board').hidden = true; var b = getBest();
-    main.innerHTML = '<div class="title"><h1>Off <span>Brand</span></h1><div class="memo"><h2>To: the new logo inspector</h2><p>Every yard sign, jersey and press release from Nebraska\'s high schools crosses this desk. Most of them look fine. Plenty of them aren\'t.</p><p>Stamp each one. If you reject it, cite the rule it broke. Five bad calls and you foul out.</p><p>Right calls are worth up to 3 points. There are four quarters, with a bonus round after each of the first three.</p><p>Every rule is real.</p><div class="row"><button class="btn" id="st">Clock in</button><label><input type="checkbox" id="nc"' + (clockOn ? '' : ' checked') + '> Play without a clock</label></div>' + (b ? '<p style="margin-top:18px">Your best shift: ' + b + ' of 100</p>' : '') + '</div>' +
+    G = null; $('board').hidden = true; var b = getBest(false), bh = getBest(true);
+    main.innerHTML = '<div class="title"><h1>Off <span>Brand</span></h1><div class="memo"><h2>To: the new logo inspector</h2><p>Every yard sign, jersey and press release from Nebraska\'s high schools crosses this desk. Most of them look fine. Plenty of them aren\'t.</p><p>Stamp each one. If you reject it, cite the rule it broke. Five bad calls and you foul out.</p><p>Right calls are worth up to 3 points. There are four quarters, with a bonus round after each of the first three.</p><p>Every rule is real.</p><div class="row"><button class="btn" id="st">Clock in</button><label><input type="checkbox" id="nc"' + (clockOn ? '' : ' checked') + '> Play without a clock</label><label><input type="checkbox" id="hd"' + (hard ? ' checked' : '') + '> Hard mode: no binder</label></div>' + (b || bh ? '<p style="margin-top:18px">' + (b ? 'Your best shift: ' + b + ' of 100' : '') + (b && bh ? '<br>' : '') + (bh ? 'Your best hard shift: ' + bh + ' of 100' : '') + '</p>' : '') + '</div>' +
       '<div class="feet"><a class="big" href="guides.html">See every brand guide we found, and who\'s missing</a><p>An unofficial game by <a href="/">Fisher Madsen</a>. The inspector\'s office is made up, the submissions are invented, and some logos were altered to show a broken rule. Logos belong to their schools, and no school endorses this. Want plain trivia? <a href="quiz.html">Take the quiz</a>.</p></div></div>';
-    $('st').onclick = function () { clockOn = !$('nc').checked; start(); }; window.scrollTo(0, 0);
+    $('st').onclick = function () { clockOn = !$('nc').checked; hard = $('hd').checked; start(); }; window.scrollTo(0, 0);
   }
   $('quit').onclick = title;
   document.addEventListener('keydown', function (e) {
