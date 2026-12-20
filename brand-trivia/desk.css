@@ -25,7 +25,11 @@ h1, h2, h3, p { margin: 0; }
 .board p { display: flex; justify-content: center; gap: 8px; height: 44px; align-items: center; }
 .board i { width: 18px; height: 18px; border-radius: 50%; background: #3a2220; }
 .board i.on { background: #ff5040; box-shadow: 0 0 12px #ff3a2a; }
-.board button { background: none; border: 0; text-decoration: underline; font-size: 14px; padding: 10px 0 10px 8px; }
+.board .ctl { display: grid; gap: 5px; height: auto; }
+.board button { background: #e9e4d8; color: #14161a; border: 0; border-radius: 4px; font: 600 14px/1 Prompt, sans-serif; padding: 8px 12px; } .board button:hover { background: var(--amber); }
+dialog { width: min(480px, calc(100% - 28px)); border: 0; background: #fffdf6; color: var(--ink); padding: 32px; box-shadow: 0 20px 40px #3a1f0766; }
+dialog::backdrop { background: repeating-linear-gradient(90deg, #a87436 0 54px, #9f6c30 54px 108px, #b07c3e 108px 162px); }
+dialog h2 { font: 400 40px/1.05 var(--slab); margin-bottom: 10px; } dialog .row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
 
 /* Title: painted on the floor */
 .title { max-width: 980px; margin: 0 auto; padding: clamp(28px, 7vh, 80px) 20px 40px; text-align: center; }
@@ -176,7 +180,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 860px) {
   .desk { grid-template-columns: 1fr; padding: 12px 12px 150px; gap: 0; }
   .work { min-height: 0; } .case { min-height: 380px; padding-bottom: 10px; }
-  .board { padding: 5px 10px 7px; gap: 4px; } .board b { font-size: 31px; } .board p { height: 31px; gap: 5px; } .board i { width: 13px; height: 13px; } .board span { font-size: 11px; }
+  .board { padding: 5px 10px 7px; gap: 4px; } .board b { font-size: 31px; } .board p { height: 31px; gap: 5px; } .board i { width: 13px; height: 13px; } .board span { font-size: 11px; } .board button { font-size: 13px; padding: 8px 9px; }
   .tools { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; background: linear-gradient(#0000, #4a2a0cdd 38%); min-height: 0; padding: 20px 12px 14px; gap: 8px; align-items: end; }
   #slot { min-height: 0; }
   .mark { left: 68%; }

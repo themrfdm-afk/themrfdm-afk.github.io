@@ -19,7 +19,7 @@
     $('bf').setAttribute('aria-label', G.fouls + ' of 5 fouls');
   }
   function tick() {
-    if (!G || !G.run || !clockOn || document.hidden) return;
+    if (!G || !G.run || $('hold').open || !clockOn || document.hidden) return;
     G.time -= .2; board();
     if (G.time <= 0) { G.run = false; endQuarter(true); }
   }
@@ -63,6 +63,7 @@
     $('go').focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
   function nextCase() {
+    if (!G) return;
     if (G.at >= G.deck.length) return endQuarter(false);
     var c = G.c = G.deck[G.at]; G.phase = 'judge'; G.run = true;
     main.innerHTML = '<div class="desk"><section class="work"><div class="case" id="case"><div class="tag"><b>' + BINDER[c.s].name + '</b>From: ' + esc(c.from) + '</div>' + DRAW[c.k](c) + '</div><div id="slot"><div class="tools"><button class="stamp y" id="yes"><b>Approve</b></button><button class="bindbtn" id="bb">Binder</button><button class="stamp n" id="no"><b>Reject</b></button></div></div></section><aside class="binder" id="binder" aria-label="Rule binder"></aside></div>';
@@ -223,9 +224,18 @@
       '<div class="feet"><a class="big" href="guides.html">See every brand guide we found, and who\'s missing</a><p>An unofficial game by <a href="/">Fisher Madsen</a>. The inspector\'s office is made up, the submissions are invented, and some logos were altered to show a broken rule. Logos belong to their schools, and no school endorses this. Want plain trivia? <a href="quiz.html">Take the quiz</a>.</p></div></div>';
     $('st').onclick = function () { clockOn = !$('nc').checked; hard = $('hd').checked; start(); }; window.scrollTo(0, 0);
   }
-  $('quit').onclick = title;
+  // The dialog covers the desk, so pausing can't buy extra time to study a logo. tick() stops while it's open.
+  function hold(quitting) {
+    $('ht').textContent = quitting ? 'Quit this shift?' : 'Timeout';
+    $('hp').textContent = quitting ? 'Your score from this game won\'t be saved.' : 'The clock is stopped and the paperwork is covered.';
+    $('hold').showModal();
+  }
+  $('pause').onclick = function () { hold(false); }; $('quit').onclick = function () { hold(true); };
+  $('resume').onclick = function () { $('hold').close(); };
+  $('leave').onclick = function () { $('hold').close(); title(); };
   document.addEventListener('keydown', function (e) {
-    if (!G || e.metaKey || e.ctrlKey || e.altKey) return; var k = e.key.toLowerCase();
+    if (!G || $('hold').open || e.metaKey || e.ctrlKey || e.altKey) return; var k = e.key.toLowerCase();
+    if (k === 'p') { e.preventDefault(); return hold(false); }
     if (G.phase === 'judge' && $('yes')) { if (k === 'a') judge(false); if (k === 'r') judge(true); }
     else if (G.phase === 'cite') { var b = document.querySelectorAll('[data-r]')[+k - 1]; if (b) b.click(); }
     else if ($('slot') && document.querySelector('.four')) { var f = document.querySelectorAll('.four button:not(:disabled)')[+k - 1]; if (f) f.click(); }

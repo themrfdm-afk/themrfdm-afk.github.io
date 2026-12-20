@@ -27,8 +27,13 @@
   <div class="clock"><span>Time</span><b id="bt">2:30</b></div>
   <div><span>Score</span><b id="bs">0</b></div>
   <div><span>Fouls</span><p id="bf" role="img"></p></div>
-  <button id="quit">Quit</button>
+  <p class="ctl"><button id="pause">Pause</button><button id="quit">Quit</button></p>
 </header>
+
+<dialog id="hold" aria-labelledby="ht">
+  <h2 id="ht"></h2><p id="hp"></p>
+  <div class="row"><button class="btn" id="resume">Keep playing</button><button class="btn alt" id="leave">Quit game</button></div>
+</dialog>
 
 <main id="main"></main>
 
