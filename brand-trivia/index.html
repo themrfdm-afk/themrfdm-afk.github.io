@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Off Brand: The Compliance Desk</title>
+<meta name="description" content="You are the logo enforcer for Nebraska high school sports. Stamp the paperwork, cite the rule, don't foul out.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&family=Doto:wght@900&family=Gochi+Hand&family=Graduate&family=Pacifico&family=Prompt:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<div class="floor" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <g fill="none" stroke="#f7efe0" stroke-width="9" opacity=".8">
+      <path d="M800 0V1000"/><circle cx="800" cy="500" r="215"/>
+      <path d="M0 330H330V670H0M330 385a115 115 0 0 1 0 230M0 90H110a410 410 0 0 1 0 820H0"/>
+      <path d="M1600 330H1270V670H1600M1270 385a115 115 0 0 0 0 230M1600 90H1490a410 410 0 0 0 0 820H1600"/>
+    </g>
+    <g fill="#9c2230" opacity=".82"><path d="M0 335H326V665H0zM1600 335H1274V665H1600z"/></g>
+  </svg>
+</div>
+
+<header class="board" id="board" hidden>
+  <div><span>Quarter</span><b id="bq">1</b></div>
+  <div class="clock"><span>Time</span><b id="bt">2:30</b></div>
+  <div><span>Score</span><b id="bs">0</b></div>
+  <div><span>Fouls</span><p id="bf" role="img"></p></div>
+  <button id="quit">Quit</button>
+</header>
+
+<main id="main"></main>
+
+<script src="cases.js"></script>
+<script src="desk.js"></script>
+</body>
+</html>
