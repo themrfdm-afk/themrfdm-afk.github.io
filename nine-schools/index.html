@@ -41,6 +41,7 @@ h1 { font-size: clamp(30px, 8.4vw, 50px); }
 
 .grid { display: grid; grid-template-columns: minmax(0, .8fr) repeat(3, minmax(0, 1fr)); gap: 10px 7px; }
 .head { display: flex; align-items: flex-end; justify-content: center; text-align: center; font-weight: 700; font-size: clamp(11.5px, 2.3vw, 16px); line-height: 1.22; padding: 2px 2px 4px; text-wrap: balance; overflow-wrap: break-word; }
+.head small { display: block; font-weight: 400; font-size: .92em; color: var(--soft); margin-top: 1px; }
 .head.row { align-items: center; justify-content: flex-start; text-align: left; padding: 0 4px 16% 0; }
 
 /* Banners. The trim is the school's second color. */
@@ -158,7 +159,7 @@ summary { cursor: pointer; font-weight: 700; } summary + p { margin-top: 12px; }
 <div class="floor">
   <details>
     <summary>How it works</summary>
-    <p>Pick a square and name a Nebraska high school that fits both its row and its column. Each school can be used once, and every guess counts, right or wrong. Got guesses to spare? Tap a filled square to try a rarer school. It only swaps in if it's worth more, and the old school is free to use again. Easy sticks to big sports, recent decades, mascots and colors. Medium and Hard draw from every category, Easy ones included. Hard has fewer right answers per square and gives you no misses to spare. Each level gets a new daily grid at midnight, and the New grid button makes as many more as you want.</p>
+    <p>Pick a square and name a Nebraska high school that fits both its row and its column. Each school can be used once, and every guess counts, right or wrong. Got guesses to spare? Tap a filled square to try a rarer school. It only swaps in if it's worth more, and the old school is free to use again. Easy sticks to big sports, recent decades, mascots and colors. Medium adds runners-up, smaller sports, small-school classes and titles back to 1970. Hard can pull from anything, including cross country, golf and tennis, with fewer right answers per square and no misses to spare. The numbers on the board show how many schools fit. Each level gets a new daily grid at midnight, and the New grid button makes as many more as you want.</p>
     <p>Each right answer earns 5 to 100 points, and the high score wins. Rare picks earn the most, obvious ones the least, and empty squares score 0. Rarity is an estimate, not other players' picks: bigger schools with more state titles count as more obvious.</p>
     <p>Only current schools are in the list. If an old or combined team won, every current school that was part of it gets credit. Enrollment is the figure the NSAA lists. Results that NSAA pages disagree on are left out.</p>
   </details>
@@ -166,12 +167,12 @@ summary { cursor: pointer; font-weight: 700; } summary + p { margin-top: 12px; }
 <dialog id="ask">
   <div class="ask">
     <h2 id="q"></h2><button class="plain" id="close">Close</button>
-    <p class="now" id="now" hidden></p>
+    <p class="now" id="now"></p>
     <input id="box" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="School or town" aria-label="School or town" role="combobox" aria-expanded="true" aria-controls="list">
     <ul class="list" id="list" role="listbox"></ul>
   </div>
 </dialog>
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id), { schools, cats, modes, start } = DATA;
 const utc = s => { const [y, m, d] = s.split('-'); return Date.UTC(y, m - 1, d); };
@@ -191,13 +192,13 @@ const makeSquares = () => Array.from({ length: 9 }, (_, i) => {
 });
 
 // Random grids follow the same rules as the daily ones in build.py.
-const BIG = /football|basketball|volleyball|track|boys wrestling|soccer/i, EASY = new Set(DATA.easy);
+const BIG = /football|basketball|volleyball|track|boys wrestling|soccer/i, EASY = new Set(DATA.easy), OBSCURE = new Set(DATA.obscure);
 // Shared links only need to be a fair grid, so links made under older rules keep working.
-const LINK = { min: 5, max: 999, big: 0, easy: 0 };
+const LINK = { min: 5, max: 999, big: 0, easy: 0, obscure: 6 };
 const overlap = (a, b) => Object.keys(cats[a][1]).filter(s => s in cats[b][1]);
 function valid(p, m) {
   if (p.length !== 6 || p.some(k => !cats[k]) || new Set(p.map(k => cats[k][3])).size < 6) return false;
-  if (p.filter(k => BIG.test(cats[k][3])).length < m.big || p.filter(k => EASY.has(k)).length < m.easy) return false;
+  if (p.filter(k => BIG.test(cats[k][3])).length < m.big || p.filter(k => EASY.has(k)).length < m.easy || p.filter(k => OBSCURE.has(k)).length > m.obscure) return false;
   const size = k => Object.keys(cats[k][1]).length, fits = [];
   for (const a of p.slice(0, 3)) for (const b of p.slice(3)) {
     const f = overlap(a, b); if (f.length < m.min || f.length > m.max || f.length >= .85 * Math.min(size(a), size(b))) return false;
@@ -250,20 +251,22 @@ function praise(i) {
   ends.append(el('span', '', 'Most obvious'), el('span', '', 'Rarest'));
   $('say').className = 'call team'; paint($('say'), s); $('say').replaceChildren(top, m, ends);
 }
+const count = n => `${n} schools`;
+const head = (k, cls) => { const e = el('div', cls), t = el('span', '', cats[k][0]); t.append(el('small', '', count(Object.keys(cats[k][1]).length))); e.append(t); return e; };
 function draw() {
-  const g = $('grid'); g.replaceChildren(el('div'), ...cols.map(c => el('div', 'head', cats[c][0])));
+  const g = $('grid'); g.replaceChildren(el('div'), ...cols.map(c => head(c, 'head')));
   squares.forEach((q, i) => {
-    if (i % 3 === 0) g.append(el('div', 'head row', q.r[0]));
+    if (i % 3 === 0) g.append(head(rows[i / 3], 'head row'));
     const p = st.picks[i], b = el('button', 'cell');
     if (p != null) {
       const s = schools[p]; b.classList.add('hit');
       paint(b, p);
-      b.append(el('b', s[0].length > 17 ? 'long' : '', s[0]), tag(q.share.get(p)), el('small', '', '+' + points(q.share.get(p))));
+      b.append(el('b', s[0].length > 17 ? 'long' : '', s[0]), tag(q.share.get(p)), el('small', '', `+${points(q.share.get(p))} · ${q.share.size} fit`));
       if (i === fresh) b.classList.add(fresh_ok ? 'new' : 'miss');
     } else if (st.over) b.classList.add('empty'), b.append(el('span', '', 'Empty'), el('span', '', '0'));
-    else { b.classList.add('open'); b.append(el('i', '', '+')); if (i === fresh) b.classList.add('miss'); }
+    else { b.classList.add('open'); b.append(el('i', '', '+'), el('small', '', `${q.share.size} fit`)); if (i === fresh) b.classList.add('miss'); }
     if (i === sel && st.over) b.classList.add('sel');
-    b.setAttribute('aria-label', `${q.r[0]} and ${q.c[0]}: ${p != null ? `${schools[p][0]}, ${tier(q.share.get(p))[1]}, ${pts(q.share.get(p))}` : 'empty'}`);
+    b.setAttribute('aria-label', `${q.r[0]} and ${q.c[0]}: ${p != null ? `${schools[p][0]}, ${tier(q.share.get(p))[1]}, ${pts(q.share.get(p))}` : 'empty'}, ${count(q.share.size)} fit`);
     b.onclick = () => st.over ? detail(i) : ask(i);
     g.append(b);
   });
@@ -278,8 +281,8 @@ function ask(i) {
   sel = i; $('ans').hidden = true;
   const q = squares[i], p = st.picks[i];
   $('q').textContent = `${q.r[0]} + ${q.c[0]}`;
-  $('now').hidden = p == null;
-  if (p != null) $('now').textContent = `Now: ${schools[p][0]}, ${pts(q.share.get(p))}. A right guess only replaces it if it's worth more.`;
+  $('now').textContent = `${count(q.share.size)} fit.`;
+  if (p != null) $('now').textContent += ` Now: ${schools[p][0]}, ${pts(q.share.get(p))}. A right guess only replaces it if it's worth more.`;
   $('box').value = ''; $('ask').showModal(); $('box').focus(); search();
 }
 const flat = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').replace(/\bsaint\b/g, 'st').replace(/ +/g, ' ').trim();
