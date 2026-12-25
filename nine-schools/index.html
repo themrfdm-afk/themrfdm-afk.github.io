@@ -236,7 +236,7 @@ function tag(n, t = tier(n)) {
 }
 let sel = null, fresh = null, fresh_ok = true, opts = [], at = 0;
 
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text).replace(/\/(?=\w)/g, '/\u200b'); return e; };   // long co-op names can wrap after the slash
 const dark = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b < .18; };
 const paint = (e, s) => { e.style.cssText = `--c1:${schools[s][2]};--c2:${schools[s][3]};--t1:${dark(schools[s][2]) ? '#fff' : '#14171c'}`; return e; };
 const total = () => squares.reduce((t, q, i) => t + (st.picks[i] == null ? 0 : points(q.share.get(st.picks[i]))), 0);
@@ -286,7 +286,7 @@ function ask(i) {
   $('box').value = ''; $('ask').showModal(); $('box').focus(); search();
 }
 const flat = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').replace(/\bsaint\b/g, 'st').replace(/ +/g, ' ').trim();
-const index = schools.map((s, i) => ({ i, name: flat(s[0]), town: flat(s[1]) }));
+const index = schools.map((s, i) => ({ i, name: flat(s[0]), town: flat(s[1]) })).filter(x => !(x.i in DATA.alias));
 function search() {
   const t = flat($('box').value), rank = x => x.name.startsWith(t) ? 0 : (' ' + x.name).includes(' ' + t) ? 1 : x.town.startsWith(t) ? 2 : x.name.includes(t) ? 3 : 9;
   opts = t ? index.map(x => [rank(x), x]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).slice(0, 30).map(x => x[1].i) : [];
@@ -371,6 +371,17 @@ $('share').onclick = async () => {
 };
 // A random grid lives in the address (#g=...&m=easy), so it survives a reload and can be sent to someone.
 // Links without a mode are medium. With no grid in the address, show today's grid in the mode last chosen.
+// Some schools now count as one co-op. Move saved picks to it, and hand back the guess if a pick no longer fits.
+function updatePicks() {
+  const to = s => DATA.alias[s] ?? s;
+  st.picks = st.picks.map((p, i) => {
+    if (p == null) return p;
+    if (squares[i].share.has(to(p))) return to(p);
+    if (!st.over) st.left++;
+    return null;
+  });
+  st.wrong = st.wrong.map(w => w.split(':').map(Number)).map(([i, s]) => [i, to(s)]).filter(([i, s]) => !squares[i].share.has(s)).map(w => w.join(':'));
+}
 function load() {
   const at = new URLSearchParams(location.hash.slice(1)), h = at.get('g')?.split('-').map(Number), linked = at.get('m') || 'medium';
   random = !!h && linked in NAMES && valid(h, LINK);
@@ -381,6 +392,7 @@ function load() {
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === mode);
   st = { day: random ? 'random' : dayNo, grid: puzzle.join(), picks: Array(9).fill(null), left: modes[mode].guesses, over: false, wrong: [] };
   try { const s = JSON.parse(localStorage.getItem(store())); if (s && s.day === st.day && s.grid === st.grid) st = s; } catch {}
+  updatePicks();
   sel = fresh = null; if ($('ask').open) $('ask').close(); $('ans').hidden = true; $('share').textContent = 'Copy result'; $('today').hidden = !random;
   $('date').textContent = random ? 'Random grid' : `#${dayNo + 1}, ` + now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   st.over ? say('Grid over', 'Your score and every answer are below.') : say('Go for rare', 'High score wins. The fewer people who would think of a school, the more points it earns.');
