@@ -159,7 +159,7 @@ summary { cursor: pointer; font-weight: 700; } summary + p { margin-top: 12px; }
 <div class="floor">
   <details>
     <summary>How it works</summary>
-    <p>Pick a square and name a Nebraska high school that fits both its row and its column. Each school can be used once, and every guess counts, right or wrong. Got guesses to spare? Tap a filled square to try a rarer school. It only swaps in if it's worth more, and the old school is free to use again. Easy sticks to big sports, recent decades, mascots and colors. Medium adds runners-up, smaller sports, small-school classes and titles back to 1970. Hard can pull from anything, including cross country, golf and tennis, with fewer right answers per square and no misses to spare. The numbers on the board show how many schools fit. Each level gets a new daily grid at midnight, and the New grid button makes as many more as you want.</p>
+    <p>Pick a square and name a Nebraska high school that fits both its row and its column. Each school can be used once, and every guess counts, right or wrong. Got guesses to spare? Tap a filled square to try a rarer school. It only swaps in if it's worth more, and the old school is free to use again. Easy sticks to big sports, recent decades, mascots and colors. Medium adds runners-up, smaller sports, small-school classes and titles back to 1970. Hard can pull from anything, including cross country, golf and tennis, with fewer right answers per square and no misses to spare. The numbers on the board show how many schools fit. Co-ops are their own answers: a title Ansley/Litchfield won together counts for the co-op, and a title Ansley won alone counts for Ansley. Each level gets a new daily grid at midnight, and the New grid button makes as many more as you want.</p>
     <p>Each right answer earns 5 to 100 points, and the high score wins. Rare picks earn the most, obvious ones the least, and empty squares score 0. Rarity is an estimate, not other players' picks: bigger schools with more state titles count as more obvious.</p>
     <p>Only current schools are in the list. If an old or combined team won, every current school that was part of it gets credit. Enrollment is the figure the NSAA lists. Results that NSAA pages disagree on are left out.</p>
   </details>
@@ -194,14 +194,14 @@ const makeSquares = () => Array.from({ length: 9 }, (_, i) => {
 // Random grids follow the same rules as the daily ones in build.py.
 const BIG = /football|basketball|volleyball|track|boys wrestling|soccer/i, EASY = new Set(DATA.easy), OBSCURE = new Set(DATA.obscure);
 // Shared links only need to be a fair grid, so links made under older rules keep working.
-const LINK = { min: 5, max: 999, big: 0, easy: 0, obscure: 6 };
+const LINK = { min: 1, max: 999, big: 0, easy: 0, obscure: 6, any: true };
 const overlap = (a, b) => Object.keys(cats[a][1]).filter(s => s in cats[b][1]);
 function valid(p, m) {
   if (p.length !== 6 || p.some(k => !cats[k]) || new Set(p.map(k => cats[k][3])).size < 6) return false;
   if (p.filter(k => BIG.test(cats[k][3])).length < m.big || p.filter(k => EASY.has(k)).length < m.easy || p.filter(k => OBSCURE.has(k)).length > m.obscure) return false;
   const size = k => Object.keys(cats[k][1]).length, fits = [];
   for (const a of p.slice(0, 3)) for (const b of p.slice(3)) {
-    const f = overlap(a, b); if (f.length < m.min || f.length > m.max || f.length >= .85 * Math.min(size(a), size(b))) return false;
+    const f = overlap(a, b); if (f.length < m.min || f.length > m.max || !m.any && f.length >= .85 * Math.min(size(a), size(b))) return false;
     fits.push(f);
   }
   // Make sure nine different schools can fill it.
@@ -286,9 +286,9 @@ function ask(i) {
   $('box').value = ''; $('ask').showModal(); $('box').focus(); search();
 }
 const flat = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').replace(/\bsaint\b/g, 'st').replace(/ +/g, ' ').trim();
-const index = schools.map((s, i) => ({ i, name: flat(s[0]), town: flat(s[1]) })).filter(x => !(x.i in DATA.alias));
+const index = schools.map((s, i) => ({ i, name: flat(s[0]), town: flat(s[1].replace('Co-op', '')) }));   // co-ops are found by nickname or member schools
 function search() {
-  const t = flat($('box').value), rank = x => x.name.startsWith(t) ? 0 : (' ' + x.name).includes(' ' + t) ? 1 : x.town.startsWith(t) ? 2 : x.name.includes(t) ? 3 : 9;
+  const t = flat($('box').value), rank = x => x.name.startsWith(t) ? 0 : (' ' + x.name).includes(' ' + t) ? 1 : (' ' + x.town).includes(' ' + t) ? 2 : x.name.includes(t) ? 3 : 9;
   opts = t ? index.map(x => [rank(x), x]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).slice(0, 30).map(x => x[1].i) : [];
   at = opts.findIndex(s => !blocked(s)); list();
 }
@@ -371,16 +371,15 @@ $('share').onclick = async () => {
 };
 // A random grid lives in the address (#g=...&m=easy), so it survives a reload and can be sent to someone.
 // Links without a mode are medium. With no grid in the address, show today's grid in the mode last chosen.
-// Some schools now count as one co-op. Move saved picks to it, and hand back the guess if a pick no longer fits.
+// Co-ops are their own answers now. Move a saved pick to its co-op if only that fits, or hand back the guess if neither does.
 function updatePicks() {
-  const to = s => DATA.alias[s] ?? s;
-  st.picks = st.picks.map((p, i) => {
-    if (p == null) return p;
-    if (squares[i].share.has(to(p))) return to(p);
-    if (!st.over) st.left++;
-    return null;
+  st.picks.forEach((p, i) => {
+    if (p == null || squares[i].share.has(p)) return;
+    const to = Object.keys(DATA.coops).map(Number).find(c => DATA.coops[c].includes(p) && squares[i].share.has(c) && !st.picks.includes(c));
+    st.picks[i] = to ?? null;
+    if (to == null && !st.over) st.left++;
   });
-  st.wrong = st.wrong.map(w => w.split(':').map(Number)).map(([i, s]) => [i, to(s)]).filter(([i, s]) => !squares[i].share.has(s)).map(w => w.join(':'));
+  st.wrong = st.wrong.filter(w => { const [i, s] = w.split(':').map(Number); return !squares[i].share.has(s); });
 }
 function load() {
   const at = new URLSearchParams(location.hash.slice(1)), h = at.get('g')?.split('-').map(Number), linked = at.get('m') || 'medium';
