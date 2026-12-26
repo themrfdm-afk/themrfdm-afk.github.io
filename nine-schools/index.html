@@ -160,7 +160,7 @@ summary { cursor: pointer; font-weight: 700; } summary + p { margin-top: 12px; }
   <details>
     <summary>How it works</summary>
     <p>Pick a square and name a Nebraska high school that fits both its row and its column. Each school can be used once, and every guess counts, right or wrong. Got guesses to spare? Tap a filled square to try a rarer school. It only swaps in if it's worth more, and the old school is free to use again. Easy sticks to big sports, recent decades, mascots and colors. Medium adds runners-up, smaller sports, small-school classes and titles back to 1970. Hard can pull from anything, including cross country, golf and tennis, with fewer right answers per square and no misses to spare. The numbers on the board show how many schools fit. Co-ops are their own answers: a title Ansley/Litchfield won together counts for the co-op, and a title Ansley won alone counts for Ansley. Each level gets a new daily grid at midnight, and the New grid button makes as many more as you want.</p>
-    <p>Each right answer earns 5 to 100 points, and the high score wins. Rare picks earn the most, obvious ones the least, and empty squares score 0. Rarity is an estimate, not other players' picks: bigger schools with more state titles count as more obvious.</p>
+    <p>Each right answer earns 5 to 100 points, and the high score wins. Rare picks earn the most, obvious ones the least, and empty squares score 0. Rarity is an estimate, not other players' picks: a school is more obvious if it's done well in that sport or category, especially lately, and a bit more if it's a bigger school. Every square has at least one Ultra rare answer.</p>
     <p>Only current schools are in the list. If an old or combined team won, every current school that was part of it gets credit. Enrollment is the figure the NSAA lists. Results that NSAA pages disagree on are left out.</p>
   </details>
 </div>
@@ -172,7 +172,7 @@ summary { cursor: pointer; font-weight: 700; } summary + p { margin-top: 12px; }
     <ul class="list" id="list" role="listbox"></ul>
   </div>
 </dialog>
-<script src="data.js?v=4"></script>
+<script src="data.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id), { schools, cats, modes, start } = DATA;
 const utc = s => { const [y, m, d] = s.split('-'); return Date.UTC(y, m - 1, d); };
@@ -183,13 +183,24 @@ const NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 let mode = 'medium', puzzle, rows, cols, squares, st, random;
 const KEY = 'nine-schools-2';
 
-// Each square: every school that fits, with its share of the square's total weight.
+// Each square: every school that fits, most obvious first, with its place from 1 (most obvious) down to 0 (rarest).
+// A school is obvious when it is well known and has done well in both categories lately. build.py works out those numbers.
+const NEW_SCORES = 7;   // Dec 26, 2026. Earlier daily grids keep the old scoring, so nobody's score changed mid-game.
 const makeSquares = () => Array.from({ length: 9 }, (_, i) => {
   const r = cats[rows[i / 3 | 0]], c = cats[cols[i % 3]];
   const fit = Object.keys(r[1]).filter(s => s in c[1]).map(Number);
-  const total = fit.reduce((t, s) => t + schools[s][4], 0);
-  return { r, c, share: new Map(fit.map(s => [s, 100 * schools[s][4] / total]).sort((a, b) => b[1] - a[1])) };
+  if (!random && dayNo < NEW_SCORES) return { r, c, share: oldShares(fit) };
+  const known = s => schools[s][4] * (r[4][s] ?? 1) * (c[4][s] ?? 1), last = Math.max(1, fit.length - 1);
+  return { r, c, share: new Map(fit.sort((a, b) => known(b) - known(a)).map((s, k) => [s, (fit.length - 1 - k) / last])) };
 });
+function oldShares(fit) {   // the old percentages, moved onto the same 0 to 1 scale
+  const total = fit.reduce((t, s) => t + schools[s][5], 0), was = [.05, .5, 2, 6, 15, 50], is = [0, ...TIERS.map(t => t[2])];
+  return new Map(fit.sort((a, b) => schools[b][5] - schools[a][5]).map(s => {
+    const n = 100 * schools[s][5] / total, i = Math.max(0, [.5, 2, 6, 15, Infinity].findIndex(t => n < t));
+    const f = Math.max(0, Math.min(1, Math.log(was[i + 1] / n) / Math.log(was[i + 1] / was[i])));
+    return [s, is[i + 1] - Math.max(f, 1e-9) * (is[i + 1] - is[i])];
+  }));
+}
 
 // Random grids follow the same rules as the daily ones in build.py.
 const BIG = /football|basketball|volleyball|track|boys wrestling|soccer/i, EASY = new Set(DATA.easy), OBSCURE = new Set(DATA.obscure);
@@ -220,14 +231,13 @@ function randomGrid(m) {
 const store = () => KEY + (mode === 'medium' ? '' : '-' + mode) + (random ? '-random' : '');
 const save = () => { try { localStorage.setItem(store(), JSON.stringify(st)); } catch {} };
 
-// Rarity levels: [stars, name, share has to be below this, fewest points, most points]. Share is a school's percentage of the square.
-const TIERS = [[5, 'Ultra rare', .5, 80, 100], [4, 'Rare', 2, 60, 79], [3, 'Uncommon', 6, 40, 59], [2, 'Common', 15, 20, 39], [1, 'Obvious', Infinity, 5, 19]];
-const tier = n => TIERS.find(t => n < t[2]);
-// Points climb as the share shrinks. Within a level they slide between its fewest and most.
+// Rarity levels: [stars, name, place has to be below this, fewest points, most points]. Every square's rarest answer is Ultra rare.
+const TIERS = [[5, 'Ultra rare', .1, 80, 100], [4, 'Rare', .35, 60, 79], [3, 'Uncommon', .65, 40, 59], [2, 'Common', .85, 20, 39], [1, 'Obvious', 1, 5, 19]];
+const level = n => { const i = TIERS.findIndex(t => n < t[2]); return i < 0 ? 4 : i; }, tier = n => TIERS[level(n)];
+// Within a level, points slide between its fewest and most.
 function points(n) {
-  const i = TIERS.findIndex(t => n < t[2]), [, , top, min, max] = TIERS[i], hi = Math.min(top, 50), lo = i ? TIERS[i - 1][2] : .05;
-  const f = Math.log(hi / n) / Math.log(hi / lo);
-  return Math.round(min + (max - min) * Math.max(0, Math.min(1, f)));
+  const i = level(n), [, , hi, min, max] = TIERS[i], lo = i ? TIERS[i - 1][2] : 0;
+  return Math.round(min + (max - min) * (hi - n) / (hi - lo));
 }
 const pts = n => points(n) + ' points';
 function tag(n, t = tier(n)) {
